@@ -1,6 +1,7 @@
 package com.cookbookanything.core.domain
 
 import com.cookbookanything.core.domain.video.isVideoPost
+import com.cookbookanything.core.domain.video.playsUpright
 import com.cookbookanything.core.domain.video.videoLinkOrNull
 import com.cookbookanything.core.domain.video.videoPlayer
 import kotlin.test.Test
@@ -47,5 +48,15 @@ class VideoLinksTest {
         assertTrue(isVideoPost("https://youtu.be/dQw4w9WgXcQ"))
         assertFalse(isVideoPost("https://cdn.example.com/clip.mp4"))
         assertFalse(isVideoPost("https://www.example.com/best-moussaka"))
+    }
+
+    @Test
+    fun `reels, shorts and TikToks play upright, other videos on the side`() {
+        assertTrue(playsUpright("https://www.tiktok.com/@chef/video/7301234567890123456"))
+        assertTrue(playsUpright("https://youtube.com/shorts/dQw4w9WgXcQ"))
+        assertTrue(playsUpright("https://www.instagram.com/reel/DAbc/"))
+        assertFalse(playsUpright("https://www.youtube.com/watch?v=dQw4w9WgXcQ"))
+        assertFalse(playsUpright("https://vimeo.com/123456"))
+        assertFalse(playsUpright("https://cdn.example.com/clip.mp4"))
     }
 }

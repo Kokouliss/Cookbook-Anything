@@ -11,6 +11,7 @@ private val instagram = Regex("""instagram\.com/(?:[A-Za-z0-9_.]+/)?(?:p|reels?|
 private val instagramVideo = Regex("""instagram\.com/(?:[A-Za-z0-9_.]+/)?(?:reels?|tv)/""")
 private val tiktok = Regex("""tiktok\.com/(?:@[^/]+/video|embed(?:/v2)?|v)/(\d+)""")
 private val facebook = Regex("""(?:facebook\.com/(?:.+/videos/|watch/?\?v=|reel/)|fb\.watch/)""")
+private val upright = Regex("""tiktok\.com/|instagram\.com/|youtube\.com/shorts/|facebook\.com/reel/""")
 private val videoFile = Regex("""\.(?:mp4|webm|m3u8|mov)(?:[?#]|$)""", RegexOption.IGNORE_CASE)
 
 /**
@@ -54,3 +55,6 @@ fun isVideoPost(url: String): Boolean {
     val player = videoPlayer(url) ?: return false
     return !player.file && (!instagram.containsMatchIn(url) || instagramVideo.containsMatchIn(url))
 }
+
+/** True when the video at [link] is made for an upright phone (a TikTok, a reel, a YouTube Short), so full screen keeps the phone upright. */
+fun playsUpright(link: String): Boolean = upright.containsMatchIn(link)
