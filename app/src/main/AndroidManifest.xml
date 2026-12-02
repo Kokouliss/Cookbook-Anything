@@ -13,8 +13,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.CookbookAnything">
 
+        <!-- Turning the phone redraws the screen instead of starting the activity again, so a playing
+             recipe video (and its full screen on the side) carries on where it was. -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="true"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
