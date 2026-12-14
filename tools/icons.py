@@ -17,6 +17,7 @@ MAP = {
     "ic_settings_filled": ("settings", "f"), "ic_share": ("share", "o"), "ic_shopping_cart": ("shopping-cart", "o"),
     "ic_sort": ("arrows-sort", "o"), "ic_star": ("star", "f"), "ic_star_border": ("star", "o"),
     "ic_stop": ("player-stop", "f"), "ic_timer": ("stopwatch", "o"), "ic_view": ("layout-grid", "o"),
+    "ic_language": ("language", "o"), "ic_qrcode": ("qrcode", "o"), "ic_tally": ("tallymarks", "o"), "ic_clock": ("clock", "o"),
 }
 # The family's own glyph, drawn for this app: the bowl of the launcher icon under three of its pieces.
 BOWL = ["M3 13h18a9 9 0 0 1 -18 0z", "M4.5 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",

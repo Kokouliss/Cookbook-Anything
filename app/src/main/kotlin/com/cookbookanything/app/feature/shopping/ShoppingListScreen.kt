@@ -15,7 +15,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Surface
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.cookbookanything.app.ui.components.currentLocale
+import java.util.Locale
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -63,6 +72,10 @@ fun ShoppingListRoute(onBack: () -> Unit, onPlanMeal: () -> Unit, onOpenRecipe: 
         oneAway = oneAway,
         onRestock = viewModel::restock,
         onOpenRecipe = onOpenRecipe,
+        languages = viewModel.languages,
+        abroad = viewModel.abroad.collectAsStateWithLifecycle().value,
+        onTranslate = viewModel::translate,
+        onCloseAbroad = viewModel::closeAbroad,
         thisWeek = thisWeek,
         onThisWeek = viewModel::setThisWeek,
         onBack = onBack,
@@ -79,6 +92,10 @@ fun ShoppingListScreen(
     oneAway: List<OneAway>,
     onRestock: (productKey: String) -> Unit,
     onOpenRecipe: (String) -> Unit,
+    languages: List<String>,
+    abroad: Abroad?,
+    onTranslate: (lines: List<String>, languageTag: String) -> Unit,
+    onCloseAbroad: () -> Unit,
     thisWeek: Boolean,
     onThisWeek: (Boolean) -> Unit,
     onBack: () -> Unit,
@@ -88,6 +105,7 @@ fun ShoppingListScreen(
 ) {
     val context = LocalContext.current
     var moving by remember { mutableStateOf<MergedShoppingItem?>(null) }
+    var pickingLanguage by remember { mutableStateOf(false) }
     // List Anything, the sister app, takes shared text as list items; any other app gets the chooser.
     val listAnythingInstalled = remember { context.packageManager.getLaunchIntentForPackage(LIST_ANYTHING_PACKAGE) != null }
     val shareTitle = stringResource(R.string.shopping_share)
@@ -102,6 +120,12 @@ fun ShoppingListScreen(
                 },
                 actions = {
                     if (!entries.isNullOrEmpty() || out.isNotEmpty()) {
+                        AppIconButton(
+                            icon = R.drawable.ic_language,
+                            contentDescription = stringResource(R.string.abroad_title),
+                            label = stringResource(R.string.label_abroad),
+                            onClick = { pickingLanguage = true },
+                        )
                         AppIconButton(
                             icon = R.drawable.ic_send,
                             contentDescription = stringResource(if (listAnythingInstalled) R.string.shopping_send else R.string.shopping_share),
@@ -154,6 +178,18 @@ fun ShoppingListScreen(
             }
         }
     }
+
+    if (pickingLanguage) {
+        LanguageDialog(
+            languages = languages,
+            onPick = { tag ->
+                pickingLanguage = false
+                onTranslate(out.values + entries.orEmpty().filterNot { it.checked }.map { it.label }, tag)
+            },
+            onDismiss = { pickingLanguage = false },
+        )
+    }
+    if (abroad != null) AbroadDialog(abroad, onClose = onCloseAbroad)
 
     moving?.let { item ->
         MoveToAisleDialog(
@@ -264,6 +300,75 @@ private fun MoveToAisleDialog(item: MergedShoppingItem, onMove: (Aisle) -> Unit,
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** The languages by their own name in the app's language, A to Z. */
+@Composable
+private fun LanguageDialog(languages: List<String>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    val locale = currentLocale()
+    val named = remember(languages, locale) {
+        languages.map { it to Locale.forLanguageTag(it).getDisplayLanguage(locale).replaceFirstChar(Char::uppercase) }.sortedBy { it.second }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.abroad_pick)) },
+        text = {
+            LazyColumn {
+                items(named, key = { it.first }) { (tag, name) ->
+                    Text(
+                        text = name,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onPick(tag) }
+                            .padding(vertical = 12.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** The whole screen in large type, to read out or to hold up to the shop assistant; the cook's own words sit small under each line. */
+@Composable
+private fun AbroadDialog(abroad: Abroad, onClose: () -> Unit) {
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.safeDrawingPadding()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    AppIconButton(R.drawable.ic_close, stringResource(R.string.close), onClick = onClose)
+                    Text(stringResource(R.string.abroad_title), style = MaterialTheme.typography.titleLarge)
+                }
+                when (abroad) {
+                    Abroad.Translating -> Column(
+                        modifier = Modifier.fillMaxSize().padding(32.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        CircularProgressIndicator()
+                        Text(stringResource(R.string.abroad_working), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp))
+                    }
+
+                    Abroad.Failed -> Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+                        Text(stringResource(R.string.abroad_failed), textAlign = TextAlign.Center)
+                    }
+
+                    is Abroad.Ready -> LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
+                        item {
+                            Text(stringResource(R.string.abroad_hint), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 8.dp))
+                        }
+                        items(abroad.lines) { (translated, original) ->
+                            Column(modifier = Modifier.padding(vertical = 10.dp)) {
+                                Text(translated, style = MaterialTheme.typography.headlineMedium)
+                                Text(original, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 /** The list in shop order: the aisles as they come walking in, each with its items in list order. */

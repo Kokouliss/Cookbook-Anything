@@ -202,6 +202,12 @@
     <string name="were_out_hint">Press and hold an ingredient when you run out of it.</string>
     <string name="one_away">One thing away</string>
     <string name="one_away_missing">Only %1$s is missing</string>
+    <string name="label_abroad">Abroad</string>
+    <string name="abroad_title">Shopping list abroad</string>
+    <string name="abroad_pick">Which language do they speak in the shop?</string>
+    <string name="abroad_working">Getting the language ready. The first time needs the internet.</string>
+    <string name="abroad_failed">That didn’t translate. Check the internet and try again.</string>
+    <string name="abroad_hint">Read it out, or show it to the shop assistant.</string>
 
     <!-- Automatic backups -->
     <string name="backup_auto">Automatic backups</string>
@@ -280,6 +286,7 @@
     <string name="whats_new">What’s new</string>
     <string name="whats_new_title">What’s new in version %1$s</string>
     <string-array name="whats_new_items">
+        <item>Shopping abroad: the shopping list turns into the local language in large type, to read out or show in the shop.</item>
         <item>“We’re out”: press and hold any ingredient when you run out of it. It waits on the shopping list until you tick it, and the list shows the recipes that are one thing away.</item>
         <item>A take-with list on each recipe, for cooking at a friend’s or on holiday: the ingredients and the pots and tools to carry, ready to share.</item>
         <item>Each recipe says what it will leave in the sink (frying pan, pot, bowl) before you start, and the recipes can be put in order of least washing-up.</item>
