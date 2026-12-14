@@ -2,7 +2,14 @@
 
 package com.cookbookanything.app.feature.cook
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -97,6 +104,7 @@ fun CookModeRoute(servings: Int?, measurement: MeasurementSystem, onClose: () ->
             onClose = onClose,
             onStepDone = viewModel::setStepDone,
             onFinished = { viewModel.markCooked() },
+            onMakes = viewModel::setMakes,
             onStartTimer = viewModel::startTimer,
             onStopTimer = viewModel::stopTimer,
         )
@@ -112,6 +120,7 @@ fun CookModeScreen(
     onClose: () -> Unit,
     onStepDone: (String, Boolean) -> Unit,
     onFinished: () -> Unit,
+    onMakes: (Int) -> Unit,
     onStartTimer: (stepId: String, minutes: Int) -> Unit,
     onStopTimer: () -> Unit,
 ) {
@@ -122,6 +131,13 @@ fun CookModeScreen(
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
     var showIngredients by rememberSaveable { mutableStateOf(false) }
+    // Dolmades rolled, biscuits cut: counted by the piece, and kept as what the recipe really makes.
+    var counting by rememberSaveable { mutableStateOf(false) }
+    var pieces by rememberSaveable { mutableIntStateOf(0) }
+    val leave = {
+        if (pieces > 0) onMakes(pieces)
+        onClose()
+    }
     val position = pager.currentPage
     val isLast = position == steps.lastIndex
     val baseServings = recipe.servings
@@ -136,9 +152,10 @@ fun CookModeScreen(
                 colors = appBarColors(),
                 title = { Text(recipe.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
-                    AppIconButton(R.drawable.ic_close, stringResource(R.string.close), onClick = onClose)
+                    AppIconButton(R.drawable.ic_close, stringResource(R.string.close), onClick = leave)
                 },
                 actions = {
+                    AppIconButton(R.drawable.ic_tally, stringResource(R.string.tally_count), onClick = { counting = !counting }, label = stringResource(R.string.label_count))
                     if (recipe.ingredients.isNotEmpty()) {
                         TextButton(onClick = { showIngredients = true }) { Text(stringResource(R.string.ingredients)) }
                     }
@@ -152,6 +169,15 @@ fun CookModeScreen(
                     .navigationBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 12.dp),
             ) {
+                if (counting) {
+                    TallyCounter(
+                        count = pieces,
+                        onChange = {
+                            haptics.performHapticFeedback(Touch.Notch)
+                            pieces = it
+                        },
+                    )
+                }
                 StepDots(count = steps.size, current = position)
                 Row(modifier = Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     // Big enough for a floury knuckle.
@@ -169,7 +195,7 @@ fun CookModeScreen(
                             haptics.performHapticFeedback(if (isLast) Touch.Done else Touch.Check)
                             if (isLast) {
                                 onFinished()
-                                onClose()
+                                leave()
                             } else {
                                 scope.launch { pager.animateScrollToPage(position + 1) }
                             }
@@ -292,6 +318,64 @@ private fun TimerChip(minutes: Int, timer: StepTimer?, onStart: () -> Unit, onSt
             )
         },
     )
+}
+
+/** A strip to tap once per piece made: the count is drawn in pencil tallies, five to a bundle. */
+@Composable
+private fun TallyCounter(count: Int, onChange: (Int) -> Unit) {
+    val label = pluralStringResource(R.plurals.tally_pieces, count, count)
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 12.dp)) {
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 64.dp)
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .clickable(onClickLabel = stringResource(R.string.tally_one_more)) { onChange(count + 1) }
+                .semantics { contentDescription = label }
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            if (count == 0) {
+                Text(stringResource(R.string.tally_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                TallyMarks(count)
+            }
+        }
+        Text(
+            text = count.toString(),
+            style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = TABULAR_NUMBERS),
+            modifier = Modifier.padding(start = 12.dp),
+        )
+        AppIconButton(R.drawable.ic_remove, stringResource(R.string.tally_one_less), onClick = { if (count > 0) onChange(count - 1) })
+    }
+}
+
+/** Four strokes and a slash across them, as kept on the back of an envelope. Only the last bundles are drawn once the strip is full. */
+@Composable
+private fun TallyMarks(count: Int) {
+    val ink = MaterialTheme.colorScheme.onSurface
+    Canvas(modifier = Modifier.fillMaxWidth().height(40.dp)) {
+        val stroke = 2.dp.toPx()
+        val gap = 7.dp.toPx()
+        val bundle = gap * 4 + 14.dp.toPx()
+        val room = (size.width / bundle).toInt().coerceAtLeast(1)
+        val bundles = (count + 4) / 5
+        val first = (bundles - room).coerceAtLeast(0)
+        for (index in first until bundles) {
+            val left = (index - first) * bundle + stroke
+            val marks = if (index == bundles - 1) count - index * 5 else 5
+            for (mark in 0 until minOf(marks, 4)) {
+                // A hand does not draw two strokes alike: each leans by its own small, fixed amount.
+                val lean = ((index * 7 + mark * 3) % 5 - 2) * 0.6.dp.toPx()
+                val x = left + mark * gap
+                drawLine(ink, Offset(x + lean, 4.dp.toPx()), Offset(x - lean, size.height - 4.dp.toPx()), stroke, StrokeCap.Round)
+            }
+            if (marks == 5) {
+                drawLine(ink, Offset(left - 4.dp.toPx(), size.height - 9.dp.toPx()), Offset(left + gap * 3 + 4.dp.toPx(), 9.dp.toPx()), stroke, StrokeCap.Round)
+            }
+        }
+    }
 }
 
 /** One dot per step, the current one in the family red; read out as "Step 2 of 5". */

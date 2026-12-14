@@ -832,6 +832,7 @@ private fun ServingsStepper(servings: Int, onChange: (Int) -> Unit) {
 @Composable
 private fun recipeFacts(recipe: Recipe, withServings: Boolean): String? = listOfNotNull(
     recipe.servings?.takeIf { withServings }?.let { stringResource(R.string.servings_count, it) },
+    recipe.makes?.let { stringResource(R.string.makes_count, it) },
     recipe.prepMinutes?.let { stringResource(R.string.prep_time, it) },
     recipe.cookMinutes?.let { stringResource(R.string.cook_time, it) },
     recipe.waitMinutes?.let { stringResource(R.string.wait_time, it) },

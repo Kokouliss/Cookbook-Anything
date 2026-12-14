@@ -71,6 +71,7 @@ fun RecipeWithDetails.toModel(): Recipe {
         favorite = recipe.favorite,
         tags = recipe.tags.toTags(),
         pinned = recipe.pinned,
+        makes = recipe.makes,
         photos = sortedPhotos.filter { it.stepId == null }.map { it.fileName },
         ingredients = ingredients.sortedBy { it.position }
             .map { Ingredient(id = it.id, text = it.text, checked = it.checked, optional = it.optional) },
@@ -109,6 +110,7 @@ fun Recipe.toEntity() = RecipeEntity(
     favorite = favorite,
     tags = tags.toTagsColumn(),
     pinned = pinned,
+    makes = makes,
 )
 
 fun Recipe.toIngredientEntities() = ingredients.mapIndexed { index, ingredient ->

@@ -122,6 +122,16 @@
     <!-- Servings and times -->
     <string name="servings">Μερίδες</string>
     <string name="servings_count">Μερίδες: %1$d</string>
+    <string name="makes_count">Βγάζει %1$d</string>
+    <string name="label_count">Μέτρημα</string>
+    <string name="tally_count">Μέτρα τα κομμάτια</string>
+    <string name="tally_hint">Πάτα εδώ για κάθε κομμάτι που φτιάχνεις.</string>
+    <string name="tally_one_more">Ένα ακόμα</string>
+    <string name="tally_one_less">Ένα λιγότερο</string>
+    <plurals name="tally_pieces">
+        <item quantity="one">%1$d κομμάτι</item>
+        <item quantity="other">%1$d κομμάτια</item>
+    </plurals>
     <string name="fewer_servings">Λιγότερες μερίδες</string>
     <string name="more_servings">Περισσότερες μερίδες</string>
     <string name="prep_time_label">Προετοιμασία</string>
@@ -281,6 +291,7 @@
     <string name="whats_new">Τι νέο υπάρχει</string>
     <string name="whats_new_title">Τι νέο υπάρχει στην έκδοση %1$s</string>
     <string-array name="whats_new_items">
+        <item>Γραμμές μετρήματος στη λειτουργία μαγειρέματος: πάτα μία φορά για κάθε ντολμαδάκι ή μπισκότο, και η συνταγή θυμάται πόσα βγάζει πραγματικά: «Βγάζει 43».</item>
         <item>Ψώνια στο εξωτερικό: η λίστα για ψώνια γυρίζει στη γλώσσα του τόπου με μεγάλα γράμματα, για να τη διαβάσεις ή να τη δείξεις στο μαγαζί.</item>
         <item>«Μας τελείωσε»: πάτα παρατεταμένα ένα υλικό όταν σου τελειώσει. Περιμένει στη λίστα για ψώνια μέχρι να το τσεκάρεις, και η λίστα δείχνει τις συνταγές που απέχουν ένα υλικό.</item>
         <item>Λίστα «παίρνω μαζί» σε κάθε συνταγή, για μαγείρεμα σε φίλους ή στις διακοπές: τα υλικά και τα σκεύη που πρέπει να κουβαλήσεις, έτοιμη για κοινοποίηση.</item>

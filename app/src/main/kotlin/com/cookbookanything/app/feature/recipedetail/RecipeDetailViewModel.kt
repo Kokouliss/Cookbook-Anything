@@ -174,6 +174,11 @@ class RecipeDetailViewModel @AssistedInject constructor(
         viewModelScope.launch { recipeRepository.markCooked(recipeId, photo = photo?.let { photoStore.import(it) }) }
     }
 
+    /** The pieces counted in cooking mode become the recipe's yield. */
+    fun setMakes(count: Int) {
+        viewModelScope.launch { recipeRepository.setMakes(recipeId, count) }
+    }
+
     /** One timer at a time: starting another replaces it. It rings through a notification, so leaving the screen is fine. */
     fun startTimer(stepId: String, minutes: Int) {
         val endsAt = System.currentTimeMillis() + minutes * 60_000L

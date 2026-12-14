@@ -61,6 +61,8 @@ data class Recipe(
     val tags: List<String> = emptyList(),
     /** Pinned recipes stay at the top of the list whatever the sort. */
     val pinned: Boolean = false,
+    /** How many pieces the recipe really gave, counted while making them: "makes 43". */
+    val makes: Int? = null,
     val photos: List<String> = emptyList(),
     val ingredients: List<Ingredient> = emptyList(),
     val steps: List<Step> = emptyList(),

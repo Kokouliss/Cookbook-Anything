@@ -100,6 +100,9 @@ abstract class RecipeDao {
     @Query("UPDATE recipes SET pinned = :pinned WHERE id = :id")
     abstract suspend fun setPinned(id: String, pinned: Boolean)
 
+    @Query("UPDATE recipes SET makes = :makes WHERE id = :id")
+    abstract suspend fun setMakes(id: String, makes: Int)
+
     @Query("UPDATE recipes SET rating = :rating WHERE id = :id")
     abstract suspend fun setRating(id: String, rating: Int?)
 

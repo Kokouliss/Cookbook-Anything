@@ -49,6 +49,8 @@ data class RecipeEntity(
     @ColumnInfo(defaultValue = "0") val pinned: Boolean = false,
     // Version 6.
     val video: String? = null,
+    // Version 7.
+    val makes: Int? = null,
 )
 
 @Entity(

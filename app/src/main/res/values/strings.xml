@@ -124,6 +124,16 @@
     <!-- Servings and times -->
     <string name="servings">Servings</string>
     <string name="servings_count">Servings: %1$d</string>
+    <string name="makes_count">Makes %1$d</string>
+    <string name="label_count">Count</string>
+    <string name="tally_count">Count the pieces</string>
+    <string name="tally_hint">Tap here for each piece you make.</string>
+    <string name="tally_one_more">One more</string>
+    <string name="tally_one_less">One less</string>
+    <plurals name="tally_pieces">
+        <item quantity="one">%1$d piece</item>
+        <item quantity="other">%1$d pieces</item>
+    </plurals>
     <string name="fewer_servings">Fewer servings</string>
     <string name="more_servings">More servings</string>
     <string name="prep_time_label">Prep time</string>
@@ -286,6 +296,7 @@
     <string name="whats_new">What’s new</string>
     <string name="whats_new_title">What’s new in version %1$s</string>
     <string-array name="whats_new_items">
+        <item>Tally marks in cooking mode: tap once for each dolma or biscuit you make, and the recipe remembers what it really gives: “Makes 43”.</item>
         <item>Shopping abroad: the shopping list turns into the local language in large type, to read out or show in the shop.</item>
         <item>“We’re out”: press and hold any ingredient when you run out of it. It waits on the shopping list until you tick it, and the list shows the recipes that are one thing away.</item>
         <item>A take-with list on each recipe, for cooking at a friend’s or on holiday: the ingredients and the pots and tools to carry, ready to share.</item>

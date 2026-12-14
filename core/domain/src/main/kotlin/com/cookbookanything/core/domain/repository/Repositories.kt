@@ -24,6 +24,9 @@ interface RecipeRepository {
     suspend fun setFavorite(recipeId: String, favorite: Boolean)
     suspend fun setPinned(recipeId: String, pinned: Boolean)
 
+    /** The pieces counted in cooking mode the last time: the recipe's real yield. */
+    suspend fun setMakes(recipeId: String, count: Int)
+
     /** 1 to 5, or null to clear the rating. */
     suspend fun setRating(recipeId: String, rating: Int?)
 
