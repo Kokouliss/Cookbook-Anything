@@ -100,6 +100,7 @@ import com.cookbookanything.app.ui.theme.appBarColors
 import com.cookbookanything.core.domain.cooking.PrepAhead
 import com.cookbookanything.core.domain.cooking.Tool
 import com.cookbookanything.core.domain.cooking.prepAhead
+import com.cookbookanything.core.domain.cooking.shortStep
 import com.cookbookanything.core.domain.cooking.washingUp
 import com.cookbookanything.core.domain.ingredients.isHeading
 import com.cookbookanything.core.domain.ingredients.parseIngredient
@@ -122,6 +123,9 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 import kotlin.math.roundToInt
+
+/** Cooked this many times, a recipe is known by heart. */
+private const val KNOWN_BY_HEART_AT = 5
 
 @Composable
 fun RecipeDetailRoute(
@@ -386,6 +390,9 @@ private fun RecipeContent(
     var measurement by rememberSaveable { mutableStateOf(MeasurementSystem.ORIGINAL) }
     val convertible = remember(recipe) { hasConvertibleUnits(recipe.ingredients.map { it.text }, recipe.steps.map { it.text }) }
     val countableIngredients = recipe.ingredients.filterNot { isHeading(it.text) }
+    // The recipe that shrinks: from the fifth cook on, the steps open as their numbers.
+    val knownByHeart = recipe.cookedAt.size >= KNOWN_BY_HEART_AT
+    var shortSteps by rememberSaveable(knownByHeart) { mutableStateOf(knownByHeart) }
     val tools = remember(recipe.steps) { washingUp(recipe.steps.map { it.text }) }
     val prep = remember(recipe.ingredients, recipe.steps) { prepAhead(recipe.ingredients.map { it.text } + recipe.steps.map { it.text }) }
     val countableSteps = recipe.steps.filterNot { isHeading(it.text) }
@@ -586,13 +593,30 @@ private fun RecipeContent(
                     progress = "${countableSteps.count { it.done }}/${countableSteps.size}",
                 )
             }
+            if (knownByHeart) {
+                // A dish cooked this often needs its numbers, not its prose; the prose is one tap away.
+                item {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 8.dp)) {
+                        Text(
+                            text = stringResource(if (shortSteps) R.string.steps_short_note else R.string.steps_full_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = { shortSteps = !shortSteps }) {
+                            Text(stringResource(if (shortSteps) R.string.steps_show_full else R.string.steps_show_short))
+                        }
+                    }
+                }
+            }
             val numbers = recipe.steps.stepNumbers()
             itemsIndexed(recipe.steps, key = { _, step -> step.id }) { index, step ->
                 val number = numbers[index]
                 if (number == null) {
                     ListHeading(step.text)
                 } else {
-                    StepRow(number = number, step = step.copy(text = convertTemperatures(step.text, measurement)), onDoneChange = { onStepDone(step.id, it) })
+                    val text = convertTemperatures(step.text, measurement)
+                    StepRow(number = number, step = step.copy(text = if (shortSteps) shortStep(text) else text), onDoneChange = { onStepDone(step.id, it) })
                 }
             }
         }

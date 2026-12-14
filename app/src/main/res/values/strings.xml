@@ -125,6 +125,10 @@
     <string name="servings">Servings</string>
     <string name="servings_count">Servings: %1$d</string>
     <string name="makes_count">Makes %1$d</string>
+    <string name="steps_short_note">You know this one: the steps are down to their numbers.</string>
+    <string name="steps_full_note">The steps as written.</string>
+    <string name="steps_show_full">Full steps</string>
+    <string name="steps_show_short">Just the numbers</string>
     <string name="label_count">Count</string>
     <string name="tally_count">Count the pieces</string>
     <string name="tally_hint">Tap here for each piece you make.</string>
@@ -296,6 +300,7 @@
     <string name="whats_new">What’s new</string>
     <string name="whats_new_title">What’s new in version %1$s</string>
     <string-array name="whats_new_items">
+        <item>The recipe that shrinks: once you have cooked something five times, its steps open as just their numbers (“Bake · 180°C · 40 minutes”). One tap brings the full text back.</item>
         <item>Stains and dog-ears: a recipe you cook often earns a folded corner, then the ring of a cup. One left alone for a year gathers a little dust.</item>
         <item>Tally marks in cooking mode: tap once for each dolma or biscuit you make, and the recipe remembers what it really gives: “Makes 43”.</item>
         <item>Shopping abroad: the shopping list turns into the local language in large type, to read out or show in the shop.</item>
