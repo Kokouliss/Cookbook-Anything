@@ -38,6 +38,7 @@ A personal cookbook app for Android. Keep your own recipes with ingredients, ste
 - Tally marks: the “Count” button in cooking mode opens a strip to tap once per piece made, drawn as pencil tallies in bundles of five; on leaving cooking mode the count is kept as the recipe’s yield and shown with its times as “Makes 43”
 - Stains and dog-ears: on the recipe list a picture gets a folded corner after five cooks, the ring of a cup after ten, and a veil of dust when the recipe was neither cooked nor edited for a year; the recipe page folds its own top corner after five cooks
 - The recipe that shrinks: from the fifth cook on, a recipe page opens with each step cut down to its first word and its numbers, each number with the word it counts (“Whisk · 2 eggs · 100 g sugar”); “Full steps” brings the text back. Cooking mode always shows the full step
+- Cooking in the status bar: while cooking mode is open a silent, ongoing notification shows “Step 3 of 7”, the step and, when its timer runs, a countdown the system keeps; it asks to be a live update on Android 16 and newer, and it goes away when cooking mode closes (or after three hours)
 - Light and dark, chosen in Settings
 - The free version holds 5 recipes at a time
 

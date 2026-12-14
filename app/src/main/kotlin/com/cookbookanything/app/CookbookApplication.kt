@@ -7,6 +7,7 @@ import com.cookbookanything.app.data.share.AutoBackupWorker
 import com.cookbookanything.app.data.text.PendingPhotoReads
 import com.cookbookanything.app.data.text.PendingPhotoWorker
 import com.cookbookanything.app.data.share.BackupPreferences
+import com.cookbookanything.app.reminders.CookingStatus
 import com.cookbookanything.app.reminders.MorningReminderWorker
 import com.cookbookanything.app.reminders.ReminderWorker
 import com.cookbookanything.app.ui.theme.NightMode
@@ -30,6 +31,7 @@ class CookbookApplication : Application() {
         super.onCreate()
         NightMode.apply(this)
         ReminderWorker.createChannel(this)
+        CookingStatus.createChannel(this)
         MorningReminderWorker.schedule(this)
         if (backupPreferences.status.value.folder != null) AutoBackupWorker.schedule(this)
         // Photos taken offline that were not read yet, for instance when the cookbook was full.

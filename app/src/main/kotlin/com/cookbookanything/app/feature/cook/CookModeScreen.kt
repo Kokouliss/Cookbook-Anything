@@ -57,6 +57,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cookbookanything.app.R
+import com.cookbookanything.app.ui.components.rememberNotificationPermissionRequest
+import com.cookbookanything.app.reminders.CookingStatus
+import androidx.compose.ui.platform.LocalContext
 import com.cookbookanything.app.feature.recipedetail.RecipeDetailUiState
 import com.cookbookanything.app.feature.recipedetail.RecipeDetailViewModel
 import com.cookbookanything.app.feature.recipedetail.StepTimer
@@ -140,6 +143,21 @@ fun CookModeScreen(
     }
     val position = pager.currentPage
     val isLast = position == steps.lastIndex
+    // The step stays in the status bar for as long as cooking mode is open, even with the app behind.
+    val context = LocalContext.current
+    val current = steps[position]
+    val runningTimer = timer?.takeIf { it.stepId == current.id && it.endsAt > System.currentTimeMillis() }
+    LaunchedEffect(position, current.text, runningTimer) {
+        CookingStatus.show(context, recipe.title, position + 1, steps.size, current.text, runningTimer?.endsAt)
+        if (runningTimer != null) {
+            // When it rings, the countdown must not run on below zero.
+            delay(runningTimer.endsAt - System.currentTimeMillis())
+            CookingStatus.show(context, recipe.title, position + 1, steps.size, current.text, timerEndsAt = null)
+        }
+    }
+    DisposableEffect(Unit) { onDispose { CookingStatus.clear(context) } }
+    // A timer that rings in the background needs the same permission the status does: asked once, at the first timer.
+    val askToNotify = rememberNotificationPermissionRequest()
     val baseServings = recipe.servings
     val scale = if (servings != null && baseServings != null) servings.toDouble() / baseServings else 1.0
     val ingredientTexts = remember(recipe, scale, measurement) {
@@ -238,7 +256,10 @@ fun CookModeScreen(
                         TimerChip(
                             minutes = minutes,
                             timer = timer?.takeIf { it.stepId == step.id },
-                            onStart = { onStartTimer(step.id, minutes) },
+                            onStart = {
+                                askToNotify()
+                                onStartTimer(step.id, minutes)
+                            },
                             onStop = onStopTimer,
                         )
                     }
