@@ -149,6 +149,7 @@ fun RecipeDetailRoute(
         notes = stringResource(R.string.notes),
         optional = stringResource(R.string.optional_mark),
         source = stringResource(R.string.source),
+        scan = stringResource(R.string.pdf_scan_back),
     )
 
     LaunchedEffect(viewModel) {

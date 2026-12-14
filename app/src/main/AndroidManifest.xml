@@ -56,6 +56,11 @@
             </intent-filter>
         </activity>
 
+        <!-- Fetches the scanner for printed recipes when the app is installed, so it is there at the first scan. -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="barcode_ui" />
+
         <!-- Rings when a cooking-mode timer ends. -->
         <receiver
             android:name=".reminders.TimerReceiver"

@@ -76,6 +76,8 @@ fun CookbookApp(viewModel: MainViewModel) {
     // Shown once after an update, and again from Settings on request.
     var showWhatsNew by rememberSaveable { mutableStateOf(WhatsNew.isUnseen(context)) }
     val importFailedMessage = stringResource(R.string.import_failed)
+    val scanFailedMessage = stringResource(R.string.scan_not_recipe)
+    val scanUnavailableMessage = stringResource(R.string.scan_unavailable)
     val backupSavedMessage = stringResource(R.string.backup_saved)
     val backupFailedMessage = stringResource(R.string.backup_failed)
     val nothingNewMessage = stringResource(R.string.backup_nothing_new)
@@ -99,6 +101,7 @@ fun CookbookApp(viewModel: MainViewModel) {
                 is MainEvent.NewRecipeFromText -> backStack.add(RecipeEditKey(pastedText = event.text))
                 is MainEvent.NewRecipeFromPhotos -> backStack.add(RecipeEditKey(photoUris = event.uris))
                 MainEvent.ImportFailed -> snackbarHostState.showSnackbar(importFailedMessage)
+                is MainEvent.ScanFailed -> snackbarHostState.showSnackbar(if (event.unavailable) scanUnavailableMessage else scanFailedMessage)
                 MainEvent.LimitReached -> showPaywall = true
                 is MainEvent.BackupSaved ->
                     snackbarHostState.showSnackbar(if (event.success) backupSavedMessage else backupFailedMessage)
@@ -173,6 +176,7 @@ fun CookbookApp(viewModel: MainViewModel) {
                                 },
                                 onOpenRecipe = { backStack.add(RecipeDetailKey(it)) },
                                 onImportRecipe = viewModel::importFile,
+                                onScanRecipe = viewModel::importScan,
                                 onManageCategories = { backStack.add(CategoriesKey) },
                                 onOpenCalendar = { backStack.add(CalendarKey) },
                                 onOpenShoppingList = { backStack.add(ShoppingListKey) },

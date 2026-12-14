@@ -26,6 +26,10 @@
     <string name="no_recipes_in_category">This section is still a blank page.</string>
     <string name="import_recipe">Import recipe</string>
     <string name="import_failed">This file is not a Cookbook Anything recipe or backup.</string>
+    <string name="scan_recipe">Scan a printed recipe</string>
+    <string name="scan_not_recipe">That code is not a Cookbook Anything recipe.</string>
+    <string name="scan_unavailable">The scanner could not open. Try again in a moment.</string>
+    <string name="pdf_scan_back">Scan this in Cookbook Anything (More, then Scan a printed recipe) and the recipe goes back into the app.</string>
 
     <!-- Recipe page -->
     <string name="ingredients">Ingredients</string>
@@ -301,6 +305,7 @@
     <string name="whats_new">What’s new</string>
     <string name="whats_new_title">What’s new in version %1$s</string>
     <string-array name="whats_new_items">
+        <item>Paper that scans back in: a printed or PDF recipe now carries a square code that holds the whole recipe. More, then “Scan a printed recipe”, puts it back in the app, with no internet and no link that can die.</item>
         <item>Cooking in the status bar: while cooking mode is open, the step you are on stays at the top of the phone, with the timer counting down. On Android 16 and newer it sits beside the clock.</item>
         <item>The recipe that shrinks: once you have cooked something five times, its steps open as just their numbers (“Bake · 180°C · 40 minutes”). One tap brings the full text back.</item>
         <item>Stains and dog-ears: a recipe you cook often earns a folded corner, then the ring of a cup. One left alone for a year gathers a little dust.</item>
