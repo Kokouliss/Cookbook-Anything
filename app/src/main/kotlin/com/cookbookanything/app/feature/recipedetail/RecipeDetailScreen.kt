@@ -95,6 +95,8 @@ import com.cookbookanything.app.ui.components.currentLocale
 import com.cookbookanything.app.ui.components.rememberNotificationPermissionRequest
 import com.cookbookanything.app.ui.theme.RecipeNameFont
 import com.cookbookanything.app.ui.theme.appBarColors
+import com.cookbookanything.core.domain.cooking.PrepAhead
+import com.cookbookanything.core.domain.cooking.prepAhead
 import com.cookbookanything.core.domain.ingredients.isHeading
 import com.cookbookanything.core.domain.ingredients.stepNumbers
 import com.cookbookanything.core.domain.model.Comment
@@ -371,6 +373,7 @@ private fun RecipeContent(
     var measurement by rememberSaveable { mutableStateOf(MeasurementSystem.ORIGINAL) }
     val convertible = remember(recipe) { hasConvertibleUnits(recipe.ingredients.map { it.text }, recipe.steps.map { it.text }) }
     val countableIngredients = recipe.ingredients.filterNot { isHeading(it.text) }
+    val prep = remember(recipe.ingredients, recipe.steps) { prepAhead(recipe.ingredients.map { it.text } + recipe.steps.map { it.text }) }
     val countableSteps = recipe.steps.filterNot { isHeading(it.text) }
     val haptics = LocalHapticFeedback.current
     // A stamp is pressed on once, when it is earned on this page, not each time it scrolls back into view.
@@ -574,7 +577,7 @@ private fun RecipeContent(
 
         item { SectionHeader(title = stringResource(R.string.tab_calendar)) }
         items(uiState.upcoming, key = { it.id }) { entry ->
-            ScheduleRow(entry = entry, locale = locale, onRemove = { onRemoveSchedule(entry.id) })
+            ScheduleRow(entry = entry, prep = prep, locale = locale, onRemove = { onRemoveSchedule(entry.id) })
         }
         item {
             OutlinedButton(
@@ -833,18 +836,26 @@ private fun StepRow(number: Int, step: Step, onDoneChange: (Boolean) -> Unit) {
 }
 
 @Composable
-private fun ScheduleRow(entry: ScheduledRecipe, locale: Locale, onRemove: () -> Unit) {
+private fun ScheduleRow(entry: ScheduledRecipe, prep: PrepAhead?, locale: Locale, onRemove: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = formatDateTime(entry.scheduledAt, locale),
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f),
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(formatDateTime(entry.scheduledAt, locale), style = MaterialTheme.typography.bodyLarge)
+            // The head start the recipe asks for ("soak overnight") gets its own, earlier reminder; say so here.
+            if (prep != null) {
+                val hours = prep.hoursBefore
+                Text(
+                    text = if (hours == null) stringResource(R.string.prep_hint_evening, prep.line)
+                    else LocalContext.current.resources.getQuantityString(R.plurals.prep_hint_hours, hours, hours, prep.line),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         AppIconButton(R.drawable.ic_close, stringResource(R.string.remove), onClick = onRemove)
     }
 }

@@ -71,6 +71,13 @@
     <string name="next_month">Next month</string>
     <string name="reminder_channel">Recipe reminders</string>
     <string name="reminder_title">Time to cook</string>
+    <string name="prep_title">Start now for %1$s</string>
+    <string name="prep_title_evening">Tonight, for tomorrow’s %1$s</string>
+    <string name="prep_hint_evening">You’ll be reminded the evening before: %1$s</string>
+    <plurals name="prep_hint_hours">
+        <item quantity="one">You’ll be reminded %1$d hour earlier: %2$s</item>
+        <item quantity="other">You’ll be reminded %1$d hours earlier: %2$s</item>
+    </plurals>
 
     <!-- Settings -->
     <string name="language">Language</string>
@@ -253,6 +260,7 @@
     <string name="whats_new">What’s new</string>
     <string name="whats_new_title">What’s new in version %1$s</string>
     <string-array name="whats_new_items">
+        <item>A recipe that says “soak overnight” or “marinate for 4 hours” reminds you when that is due, not only when it is time to cook.</item>
         <item>More character: titles in the book serif, one family of drawn icons, and category tabs like the dividers of a cookbook.</item>
         <item>The app answers your touch: a tick, a saved recipe and a dragged row each have their own tap. Favourites and cooked dishes get a stamp.</item>
         <item>Delete a recipe without a question: it goes at once and an Undo stays for a few seconds.</item>
