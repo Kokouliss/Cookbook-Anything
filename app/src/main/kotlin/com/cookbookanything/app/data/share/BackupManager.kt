@@ -190,6 +190,7 @@ class BackupManager @Inject constructor(
                     recipeTitle = recipe.title,
                     coverPhoto = recipe.photos.firstOrNull(),
                     at = schedule.scheduledAt,
+                    lines = recipe.ingredients.map { it.text } + recipe.steps.map { it.text },
                 )
             }
         }

@@ -38,3 +38,7 @@ data object ImportGuideKey : NavKey
 
 @Serializable
 data object ShoppingListKey : NavKey
+
+/** The dishes of one sitting, cooked from one list that counts back from [serveAt]. */
+@Serializable
+data class MealKey(val recipeIds: List<String>, val serveAt: Long) : NavKey

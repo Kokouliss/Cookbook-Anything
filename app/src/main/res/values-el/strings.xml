@@ -24,6 +24,10 @@
     <string name="no_recipes_in_category">Αυτή η ενότητα είναι ακόμη λευκή σελίδα.</string>
     <string name="import_recipe">Εισαγωγή συνταγής</string>
     <string name="import_failed">Αυτό το αρχείο δεν είναι συνταγή ή αντίγραφο του Cookbook Anything.</string>
+    <string name="scan_recipe">Σάρωση τυπωμένης συνταγής</string>
+    <string name="scan_not_recipe">Αυτός ο κωδικός δεν είναι συνταγή του Cookbook Anything.</string>
+    <string name="scan_unavailable">Ο σαρωτής δεν άνοιξε. Δοκίμασε ξανά σε λίγο.</string>
+    <string name="pdf_scan_back">Σκάναρέ το στο Cookbook Anything (Περισσότερα, μετά Σάρωση τυπωμένης συνταγής) και η συνταγή ξαναμπαίνει στην εφαρμογή.</string>
 
     <!-- Recipe page -->
     <string name="ingredients">Υλικά</string>
@@ -64,11 +68,26 @@
     <!-- Calendar -->
     <string name="schedule_recipe">Προγραμμάτισε μια συνταγή</string>
     <string name="nothing_scheduled">Ελεύθερη μέρα. Τι τραβάει η όρεξή σου;</string>
+    <string name="meal_one_list">Μία λίστα για το γεύμα</string>
+    <string name="meal_open">Μία λίστα για %1$s</string>
+    <string name="meal_serve_start">Στο τραπέζι: %1$s · Ξεκίνημα: %2$s</string>
+    <string name="meal_free">%1$d λεπτά χωρίς δουλειά</string>
+    <string name="meal_unattended">μετά %1$d λεπτά μόνο του</string>
+    <string name="meal_oven_clash">Το %1$s θέλει τον φούρνο σε άλλη θερμοκρασία</string>
+    <string name="meal_guess_note">Οι ώρες είναι εκτίμηση: ένα βήμα χωρίς χρόνο μετράει 5 λεπτά, και ό,τι έχει χρόνο 10 λεπτά και πάνω ψήνεται ή βράζει μόνο του.</string>
     <string name="add_a_recipe_first">Πρόσθεσε πρώτα μια συνταγή και μετά μπορείς να την προγραμματίσεις εδώ.</string>
     <string name="previous_month">Προηγούμενος μήνας</string>
     <string name="next_month">Επόμενος μήνας</string>
     <string name="reminder_channel">Υπενθυμίσεις συνταγών</string>
+    <string name="cooking_channel">Μαγειρεύω τώρα</string>
     <string name="reminder_title">Ώρα για μαγείρεμα</string>
+    <string name="prep_title">Ξεκίνα από τώρα: %1$s</string>
+    <string name="prep_title_evening">Απόψε, για το αυριανό: %1$s</string>
+    <string name="prep_hint_evening">Θα σου το θυμίσω από το προηγούμενο βράδυ: %1$s</string>
+    <plurals name="prep_hint_hours">
+        <item quantity="one">Θα σου το θυμίσω %1$d ώρα νωρίτερα: %2$s</item>
+        <item quantity="other">Θα σου το θυμίσω %1$d ώρες νωρίτερα: %2$s</item>
+    </plurals>
 
     <!-- Settings -->
     <string name="language">Γλώσσα</string>
@@ -115,6 +134,20 @@
     <!-- Servings and times -->
     <string name="servings">Μερίδες</string>
     <string name="servings_count">Μερίδες: %1$d</string>
+    <string name="makes_count">Βγάζει %1$d</string>
+    <string name="steps_short_note">Την ξέρεις πια: τα βήματα έμειναν στα νούμερα.</string>
+    <string name="steps_full_note">Τα βήματα όπως γράφτηκαν.</string>
+    <string name="steps_show_full">Ολόκληρα</string>
+    <string name="steps_show_short">Μόνο τα νούμερα</string>
+    <string name="label_count">Μέτρημα</string>
+    <string name="tally_count">Μέτρα τα κομμάτια</string>
+    <string name="tally_hint">Πάτα εδώ για κάθε κομμάτι που φτιάχνεις.</string>
+    <string name="tally_one_more">Ένα ακόμα</string>
+    <string name="tally_one_less">Ένα λιγότερο</string>
+    <plurals name="tally_pieces">
+        <item quantity="one">%1$d κομμάτι</item>
+        <item quantity="other">%1$d κομμάτια</item>
+    </plurals>
     <string name="fewer_servings">Λιγότερες μερίδες</string>
     <string name="more_servings">Περισσότερες μερίδες</string>
     <string name="prep_time_label">Προετοιμασία</string>
@@ -153,6 +186,21 @@
     <string name="sort_a_to_z">Αλφαβητικά</string>
     <string name="sort_cooked_recently">Μαγειρεύτηκαν πρόσφατα</string>
     <string name="sort_not_for_a_while">Έχουν καιρό να μαγειρευτούν</string>
+    <string name="sort_least_washing_up">Λιγότερο πλύσιμο</string>
+    <string name="washing_up">Για πλύσιμο μετά: %1$s</string>
+    <string name="tool_baking_dish">πυρέξ</string>
+    <string name="tool_baking_tray">ταψί</string>
+    <string name="tool_cake_tin">φόρμα</string>
+    <string name="tool_pot">κατσαρόλα</string>
+    <string name="tool_pan">τηγάνι</string>
+    <string name="tool_bowl">μπολ</string>
+    <string name="tool_blender">μπλέντερ</string>
+    <string name="tool_mixer">μίξερ</string>
+    <string name="tool_whisk">σύρμα</string>
+    <string name="tool_grater">τρίφτης</string>
+    <string name="tool_colander">σουρωτήρι</string>
+    <string name="tool_board">μαχαίρι και ξύλο κοπής</string>
+    <string name="tool_rolling_pin">πλάστης</string>
     <string name="total_minutes">%1$d λ.</string>
 
     <!-- Widget -->
@@ -173,6 +221,22 @@
     <string name="shopping_send">Αποστολή στο List Anything</string>
     <string name="shopping_share">Κοινοποίηση λίστας</string>
     <string name="shopping_from">Από: %1$s</string>
+    <string name="were_out">Μας τελείωσε</string>
+    <string name="were_out_back">Το έχουμε ξανά</string>
+    <string name="pencil_change">Σημείωση με μολύβι</string>
+    <string name="pencil_printed">Τυπωμένο: %1$s</string>
+    <string name="pencil_label">Όπως το κάνεις εσύ</string>
+    <string name="pencil_rub_out">Σβήσιμο</string>
+    <string name="were_out_detail">Μας τελείωσε. Είναι στη λίστα για ψώνια.</string>
+    <string name="were_out_hint">Κράτα πατημένη μια γραμμή για να σημειώσεις με μολύβι πώς το κάνεις στ’ αλήθεια, ή για να πεις ότι τελείωσε.</string>
+    <string name="one_away">Ένα υλικό μακριά</string>
+    <string name="one_away_missing">Λείπει μόνο: %1$s</string>
+    <string name="label_abroad">Εξωτερικό</string>
+    <string name="abroad_title">Λίστα για ψώνια στο εξωτερικό</string>
+    <string name="abroad_pick">Τι γλώσσα μιλούν στο μαγαζί;</string>
+    <string name="abroad_working">Ετοιμάζω τη γλώσσα. Την πρώτη φορά χρειάζεται ίντερνετ.</string>
+    <string name="abroad_failed">Δεν μεταφράστηκε. Έλεγξε το ίντερνετ και δοκίμασε ξανά.</string>
+    <string name="abroad_hint">Διάβασέ το δυνατά ή δείξ’ το στον υπάλληλο.</string>
 
     <!-- Automatic backups -->
     <string name="backup_auto">Αυτόματα αντίγραφα</string>
@@ -248,6 +312,18 @@
     <string name="whats_new">Τι νέο υπάρχει</string>
     <string name="whats_new_title">Τι νέο υπάρχει στην έκδοση %1$s</string>
     <string-array name="whats_new_items">
+        <item>Μία λίστα για όλο το γεύμα: βάλε δύο ή περισσότερα πιάτα στο ίδιο γεύμα και το ημερολόγιο δίνει μία λίστα με όλα τα βήματα, μετρημένα ανάποδα από την ώρα που τρώτε, με την ώρα που ξεκινά το καθένα και τα κενά που είσαι ελεύθερος.</item>
+        <item>Σημειώσεις με μολύβι: κράτα πατημένο ένα υλικό ή ένα βήμα και γράψε πώς το κάνεις στ’ αλήθεια. Η τυπωμένη γραμμή μένει, διαγραμμένη, και η δική σου εκδοχή είναι αυτή που χρησιμοποιούν η λειτουργία μαγειρέματος, η λίστα για ψώνια, τα PDF και οι συνταγές που μοιράζεσαι.</item>
+        <item>Χαρτί που ξαναμπαίνει στην εφαρμογή: η τυπωμένη συνταγή ή το PDF έχει πια έναν τετράγωνο κωδικό που κρατά ολόκληρη τη συνταγή. Περισσότερα, μετά «Σάρωση τυπωμένης συνταγής», και ξαναμπαίνει στην εφαρμογή, χωρίς ίντερνετ και χωρίς σύνδεσμο που μπορεί να χαθεί.</item>
+        <item>Το μαγείρεμα στη γραμμή κατάστασης: όσο είναι ανοιχτή η λειτουργία μαγειρέματος, το βήμα που κάνεις μένει στο πάνω μέρος του κινητού, με το χρονόμετρο να μετράει αντίστροφα. Σε Android 16 και νεότερο κάθεται δίπλα στο ρολόι.</item>
+        <item>Η συνταγή που μικραίνει: όταν μαγειρέψεις κάτι πέντε φορές, τα βήματα ανοίγουν μόνο με τα νούμερά τους («Ψήνουμε · 180 βαθμούς · 40 λεπτά»). Με ένα πάτημα γυρίζει το πλήρες κείμενο.</item>
+        <item>Λεκέδες και τσακισμένες γωνίες: μια συνταγή που μαγειρεύεις συχνά κερδίζει μια διπλωμένη γωνία και μετά το αποτύπωμα ενός φλιτζανιού. Όποια μείνει έναν χρόνο ανέγγιχτη μαζεύει λίγη σκόνη.</item>
+        <item>Γραμμές μετρήματος στη λειτουργία μαγειρέματος: πάτα μία φορά για κάθε ντολμαδάκι ή μπισκότο, και η συνταγή θυμάται πόσα βγάζει πραγματικά: «Βγάζει 43».</item>
+        <item>Ψώνια στο εξωτερικό: η λίστα για ψώνια γυρίζει στη γλώσσα του τόπου με μεγάλα γράμματα, για να τη διαβάσεις ή να τη δείξεις στο μαγαζί.</item>
+        <item>«Μας τελείωσε»: πάτα παρατεταμένα ένα υλικό όταν σου τελειώσει. Περιμένει στη λίστα για ψώνια μέχρι να το τσεκάρεις, και η λίστα δείχνει τις συνταγές που απέχουν ένα υλικό.</item>
+        <item>Λίστα «παίρνω μαζί» σε κάθε συνταγή, για μαγείρεμα σε φίλους ή στις διακοπές: τα υλικά και τα σκεύη που πρέπει να κουβαλήσεις, έτοιμη για κοινοποίηση.</item>
+        <item>Κάθε συνταγή λέει τι θα αφήσει στον νεροχύτη (τηγάνι, κατσαρόλα, μπολ) πριν ξεκινήσεις, και οι συνταγές μπαίνουν σε σειρά από το λιγότερο πλύσιμο.</item>
+        <item>Μια συνταγή που λέει «μούλιασμα από το προηγούμενο βράδυ» ή «μαρινάρισμα 4 ώρες» σου το θυμίζει όταν πρέπει να ξεκινήσεις, όχι μόνο όταν είναι ώρα για μαγείρεμα.</item>
         <item>Περισσότερος χαρακτήρας: τίτλοι με τη γραμματοσειρά του βιβλίου, μία οικογένεια σχεδιασμένων εικονιδίων και καρτέλες κατηγοριών σαν τα διαχωριστικά ενός τετραδίου συνταγών.</item>
         <item>Η εφαρμογή απαντά στο άγγιγμά σου: το τσεκάρισμα, η αποθήκευση και το σύρσιμο μιας γραμμής έχουν το καθένα τη δική του δόνηση. Οι αγαπημένες και οι μαγειρεμένες συνταγές παίρνουν σφραγίδα.</item>
         <item>Διαγραφή συνταγής χωρίς ερώτηση: φεύγει αμέσως και η Αναίρεση μένει για λίγα δευτερόλεπτα.</item>
@@ -356,6 +432,9 @@
     <string name="duplicate">Αντίγραφο</string>
     <string name="copy_suffix">" (αντίγραφο)"</string>
     <string name="print">Εκτύπωση</string>
+    <string name="take_with">Λίστα «παίρνω μαζί»</string>
+    <string name="take_with_hint">Για μαγείρεμα μακριά από το σπίτι: ό,τι χρειάζεται να κουβαλήσεις.</string>
+    <string name="take_with_tools">Σκεύη και εργαλεία</string>
     <string name="cooked_photos">Πώς βγήκε</string>
     <string name="cook_prompt_title">Το μαγείρεψες;</string>
     <string name="cook_prompt_text">Καταγράφεται στο ιστορικό της συνταγής, μαζί με μια φωτογραφία του αποτελέσματος.</string>

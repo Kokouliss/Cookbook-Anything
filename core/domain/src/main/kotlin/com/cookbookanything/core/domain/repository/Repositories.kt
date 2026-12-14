@@ -20,9 +20,15 @@ interface RecipeRepository {
 
     suspend fun setIngredientChecked(ingredientId: String, checked: Boolean)
     suspend fun setStepDone(stepId: String, done: Boolean)
+
+    /** Pencils [text] over an ingredient ([step] false) or a step; null rubs the pencil out. */
+    suspend fun setPencil(id: String, step: Boolean, text: String?)
     suspend fun resetProgress(recipeId: String)
     suspend fun setFavorite(recipeId: String, favorite: Boolean)
     suspend fun setPinned(recipeId: String, pinned: Boolean)
+
+    /** The pieces counted in cooking mode the last time: the recipe's real yield. */
+    suspend fun setMakes(recipeId: String, count: Int)
 
     /** 1 to 5, or null to clear the rating. */
     suspend fun setRating(recipeId: String, rating: Int?)

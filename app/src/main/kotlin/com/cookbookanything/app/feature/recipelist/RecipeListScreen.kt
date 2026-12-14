@@ -7,6 +7,9 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.graphics.graphicsLayer
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.barcode.common.Barcode
 import kotlinx.coroutines.delay
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -89,6 +92,8 @@ import com.cookbookanything.app.ui.components.StruckText
 import com.cookbookanything.app.ui.components.RecipePhoto
 import com.cookbookanything.app.ui.components.pressScale
 import com.cookbookanything.app.ui.components.sharedPhoto
+import com.cookbookanything.app.ui.components.wearOf
+import com.cookbookanything.app.ui.components.worn
 import com.cookbookanything.app.ui.theme.RecipeNameFont
 import com.cookbookanything.app.ui.theme.appBarColors
 import com.cookbookanything.core.domain.model.Category
@@ -101,6 +106,7 @@ fun RecipeListRoute(
     onAddRecipe: () -> Unit,
     onOpenRecipe: (String) -> Unit,
     onImportRecipe: (Uri) -> Unit,
+    onScanRecipe: (String?) -> Unit,
     onManageCategories: () -> Unit,
     onOpenCalendar: () -> Unit,
     onOpenShoppingList: () -> Unit,
@@ -121,6 +127,7 @@ fun RecipeListRoute(
         onAddRecipe = onAddRecipe,
         onOpenRecipe = onOpenRecipe,
         onImportRecipe = onImportRecipe,
+        onScanRecipe = onScanRecipe,
         onManageCategories = onManageCategories,
         onOpenCalendar = onOpenCalendar,
         onOpenShoppingList = onOpenShoppingList,
@@ -142,6 +149,7 @@ fun RecipeListScreen(
     onAddRecipe: () -> Unit,
     onOpenRecipe: (String) -> Unit,
     onImportRecipe: (Uri) -> Unit,
+    onScanRecipe: (String?) -> Unit,
     onManageCategories: () -> Unit,
     onOpenCalendar: () -> Unit,
     onOpenShoppingList: () -> Unit,
@@ -156,6 +164,7 @@ fun RecipeListScreen(
     val gridState = rememberLazyGridState()
     val atTop by remember { derivedStateOf { gridState.firstVisibleItemIndex == 0 } }
     // Any file type: chat apps deliver recipe files as generic documents.
+    val scanContext = LocalContext.current
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) onImportRecipe(uri)
     }
@@ -187,7 +196,17 @@ fun RecipeListScreen(
                             AppIconButton(R.drawable.ic_calendar_plus, stringResource(R.string.plan_a_meal), onClick = onOpenCalendar, label = stringResource(R.string.label_plan))
                             AppIconButton(R.drawable.ic_shopping_cart, stringResource(R.string.shopping_list), onClick = onOpenShoppingList, label = stringResource(R.string.label_shopping))
                         }
-                        MoreMenu(onImport = { importLauncher.launch(arrayOf("*/*")) }, onManageCategories = onManageCategories)
+                        MoreMenu(
+                            onImport = { importLauncher.launch(arrayOf("*/*")) },
+                            onScan = {
+                                // Google's scanner screen: it asks for nothing and hands back the text in the code.
+                                val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).enableAutoZoom().build()
+                                GmsBarcodeScanning.getClient(scanContext, options).startScan()
+                                    .addOnSuccessListener { onScanRecipe(it.rawValue.orEmpty()) }
+                                    .addOnFailureListener { onScanRecipe(null) }
+                            },
+                            onManageCategories = onManageCategories,
+                        )
                     },
                 )
             }
@@ -275,13 +294,14 @@ private fun SearchBar(query: String, onQuery: (String) -> Unit, onClose: () -> U
 
 /** What is needed now and then: a recipe file to bring in, and the categories. */
 @Composable
-private fun MoreMenu(onImport: () -> Unit, onManageCategories: () -> Unit) {
+private fun MoreMenu(onImport: () -> Unit, onScan: () -> Unit, onManageCategories: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         AppIconButton(R.drawable.ic_more_vert, stringResource(R.string.more), onClick = { open = true }, label = stringResource(R.string.label_more))
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             listOf(
                 Triple(R.string.import_recipe, R.drawable.ic_download, onImport),
+                Triple(R.string.scan_recipe, R.drawable.ic_qrcode, onScan),
                 Triple(R.string.categories, R.drawable.ic_label, onManageCategories),
             ).forEach { (label, icon, action) ->
                 DropdownMenuItem(
@@ -363,6 +383,7 @@ private fun RecipeSort.label(): Int = when (this) {
     RecipeSort.A_TO_Z -> R.string.sort_a_to_z
     RecipeSort.COOKED_RECENTLY -> R.string.sort_cooked_recently
     RecipeSort.NOT_FOR_A_WHILE -> R.string.sort_not_for_a_while
+    RecipeSort.LEAST_WASHING_UP -> R.string.sort_least_washing_up
 }
 
 @Composable
@@ -675,7 +696,11 @@ private fun RecipeCard(recipe: RecipeSummary, categoryName: String?, view: Recip
         .clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick)
     val photo: @Composable (Modifier) -> Unit = { shape ->
         val coverPhoto = recipe.coverPhoto
-        val photoModifier = shape.clip(if (view == RecipeView.LIST) MaterialTheme.shapes.small else MaterialTheme.shapes.medium)
+        // Stains and dog-ears: the pages cooked from most look it.
+        val wear = remember(recipe.timesCooked, recipe.lastCookedAt, recipe.updatedAt) { wearOf(recipe.timesCooked, recipe.lastCookedAt, recipe.updatedAt) }
+        val photoModifier = shape
+            .worn(wear, ear = if (view == RecipeView.SMALL || view == RecipeView.LIST) 14.dp else 22.dp)
+            .clip(if (view == RecipeView.LIST) MaterialTheme.shapes.small else MaterialTheme.shapes.medium)
         if (coverPhoto != null) {
             RecipePhoto(name = coverPhoto, modifier = Modifier.sharedPhoto(coverPhoto).then(photoModifier))
         } else {

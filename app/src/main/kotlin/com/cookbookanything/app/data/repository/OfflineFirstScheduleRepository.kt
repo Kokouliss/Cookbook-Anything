@@ -43,6 +43,7 @@ class OfflineFirstScheduleRepository @Inject constructor(
             recipeTitle = recipe.recipe.title,
             coverPhoto = recipe.coverPhoto,
             at = scheduledAt,
+            lines = recipe.ingredients.map { it.text } + recipe.steps.map { it.text },
         )
         widget.refresh()
     }

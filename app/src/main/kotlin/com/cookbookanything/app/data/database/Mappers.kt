@@ -1,5 +1,6 @@
 package com.cookbookanything.app.data.database
 
+import com.cookbookanything.core.domain.cooking.washingUp
 import com.cookbookanything.core.domain.model.Category
 import com.cookbookanything.core.domain.model.Comment
 import com.cookbookanything.core.domain.model.Ingredient
@@ -31,6 +32,8 @@ fun RecipeSummaryRow.toModel() =
         lastCookedAt = lastCookedAt,
         tags = tags.toTags(),
         pinned = pinned,
+        washingUp = washingUp(stepLines.orEmpty().lines()).size,
+        updatedAt = updatedAt,
     )
 
 private fun String?.toTags(): List<String> = orEmpty().lines().filter { it.isNotBlank() }
@@ -69,15 +72,17 @@ fun RecipeWithDetails.toModel(): Recipe {
         favorite = recipe.favorite,
         tags = recipe.tags.toTags(),
         pinned = recipe.pinned,
+        makes = recipe.makes,
         photos = sortedPhotos.filter { it.stepId == null }.map { it.fileName },
         ingredients = ingredients.sortedBy { it.position }
-            .map { Ingredient(id = it.id, text = it.text, checked = it.checked, optional = it.optional) },
+            .map { Ingredient(id = it.id, text = it.text, checked = it.checked, optional = it.optional, pencil = it.pencil) },
         steps = steps.sortedBy { it.position }.map { step ->
             Step(
                 id = step.id,
                 text = step.text,
                 done = step.done,
                 photos = sortedPhotos.filter { it.stepId == step.id }.map { it.fileName },
+                pencil = step.pencil,
             )
         },
         comments = comments.sortedBy { it.createdAt }
@@ -107,6 +112,7 @@ fun Recipe.toEntity() = RecipeEntity(
     favorite = favorite,
     tags = tags.toTagsColumn(),
     pinned = pinned,
+    makes = makes,
 )
 
 fun Recipe.toIngredientEntities() = ingredients.mapIndexed { index, ingredient ->
@@ -117,11 +123,12 @@ fun Recipe.toIngredientEntities() = ingredients.mapIndexed { index, ingredient -
         checked = ingredient.checked,
         position = index,
         optional = ingredient.optional,
+        pencil = ingredient.pencil,
     )
 }
 
 fun Recipe.toStepEntities() = steps.mapIndexed { index, step ->
-    StepEntity(id = step.id, recipeId = id, text = step.text, done = step.done, position = index)
+    StepEntity(id = step.id, recipeId = id, text = step.text, done = step.done, position = index, pencil = step.pencil)
 }
 
 fun Recipe.toPhotoEntities(): List<PhotoEntity> =

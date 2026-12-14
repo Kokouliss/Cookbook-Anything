@@ -15,7 +15,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Surface
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.cookbookanything.app.ui.components.currentLocale
+import java.util.Locale
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -46,16 +55,27 @@ import com.cookbookanything.app.ui.components.EmptyState
 import com.cookbookanything.app.ui.theme.appBarColors
 import com.cookbookanything.core.domain.shopping.Aisle
 import com.cookbookanything.core.domain.shopping.MergedShoppingItem
+import com.cookbookanything.core.domain.shopping.OneAway
 import com.cookbookanything.core.domain.shopping.toBuyText
 
 private const val LIST_ANYTHING_PACKAGE = "com.kokouliss.listanything"
 
 @Composable
-fun ShoppingListRoute(onBack: () -> Unit, onPlanMeal: () -> Unit, viewModel: ShoppingListViewModel = hiltViewModel()) {
+fun ShoppingListRoute(onBack: () -> Unit, onPlanMeal: () -> Unit, onOpenRecipe: (String) -> Unit, viewModel: ShoppingListViewModel = hiltViewModel()) {
     val items by viewModel.items.collectAsStateWithLifecycle()
     val thisWeek by viewModel.thisWeek.collectAsStateWithLifecycle()
+    val out by viewModel.out.collectAsStateWithLifecycle()
+    val oneAway by viewModel.oneAway.collectAsStateWithLifecycle()
     ShoppingListScreen(
         entries = items,
+        out = out,
+        oneAway = oneAway,
+        onRestock = viewModel::restock,
+        onOpenRecipe = onOpenRecipe,
+        languages = viewModel.languages,
+        abroad = viewModel.abroad.collectAsStateWithLifecycle().value,
+        onTranslate = viewModel::translate,
+        onCloseAbroad = viewModel::closeAbroad,
         thisWeek = thisWeek,
         onThisWeek = viewModel::setThisWeek,
         onBack = onBack,
@@ -68,6 +88,14 @@ fun ShoppingListRoute(onBack: () -> Unit, onPlanMeal: () -> Unit, viewModel: Sho
 @Composable
 fun ShoppingListScreen(
     entries: List<MergedShoppingItem>?,
+    out: Map<String, String>,
+    oneAway: List<OneAway>,
+    onRestock: (productKey: String) -> Unit,
+    onOpenRecipe: (String) -> Unit,
+    languages: List<String>,
+    abroad: Abroad?,
+    onTranslate: (lines: List<String>, languageTag: String) -> Unit,
+    onCloseAbroad: () -> Unit,
     thisWeek: Boolean,
     onThisWeek: (Boolean) -> Unit,
     onBack: () -> Unit,
@@ -77,6 +105,7 @@ fun ShoppingListScreen(
 ) {
     val context = LocalContext.current
     var moving by remember { mutableStateOf<MergedShoppingItem?>(null) }
+    var pickingLanguage by remember { mutableStateOf(false) }
     // List Anything, the sister app, takes shared text as list items; any other app gets the chooser.
     val listAnythingInstalled = remember { context.packageManager.getLaunchIntentForPackage(LIST_ANYTHING_PACKAGE) != null }
     val shareTitle = stringResource(R.string.shopping_share)
@@ -90,16 +119,23 @@ fun ShoppingListScreen(
                     AppIconButton(R.drawable.ic_arrow_back, stringResource(R.string.back), onClick = onBack)
                 },
                 actions = {
-                    if (!entries.isNullOrEmpty()) {
+                    if (!entries.isNullOrEmpty() || out.isNotEmpty()) {
+                        AppIconButton(
+                            icon = R.drawable.ic_language,
+                            contentDescription = stringResource(R.string.abroad_title),
+                            label = stringResource(R.string.label_abroad),
+                            onClick = { pickingLanguage = true },
+                        )
                         AppIconButton(
                             icon = R.drawable.ic_send,
                             contentDescription = stringResource(if (listAnythingInstalled) R.string.shopping_send else R.string.shopping_share),
                             label = stringResource(R.string.label_send),
                             onClick = {
                                 // List Anything takes each line as an item, so it gets the flat list; anyone else gets the aisles.
-                                val text = if (listAnythingInstalled) entries.toBuyText() else entries.byAisle().joinToString("\n\n") { (aisle, items) ->
+                                val planned = entries.orEmpty()
+                                val text = (out.values + if (listAnythingInstalled) planned.toBuyText() else planned.byAisle().joinToString("\n\n") { (aisle, items) ->
                                     context.getString(aisle.label()) + "\n" + items.filterNot { it.checked }.joinToString("\n") { it.label }
-                                }
+                                }).filter { it.isNotEmpty() }.joinToString("\n")
                                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
                                 if (listAnythingInstalled) send.setPackage(LIST_ANYTHING_PACKAGE)
                                 context.startActivity(if (listAnythingInstalled) send else Intent.createChooser(send, shareTitle))
@@ -128,7 +164,7 @@ fun ShoppingListScreen(
             when {
                 entries == null -> Unit
 
-                entries.isEmpty() -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                entries.isEmpty() && out.isEmpty() && oneAway.isEmpty() -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     EmptyState(
                         doodle = Doodle.Basket,
                         title = stringResource(R.string.shopping_empty_title),
@@ -138,10 +174,22 @@ fun ShoppingListScreen(
                     )
                 }
 
-                else -> ShoppingItems(entries, onCheckedChange, onMoveToAisle = { moving = it })
+                else -> ShoppingItems(entries, out, oneAway, onRestock, onOpenRecipe, onCheckedChange, onMoveToAisle = { moving = it })
             }
         }
     }
+
+    if (pickingLanguage) {
+        LanguageDialog(
+            languages = languages,
+            onPick = { tag ->
+                pickingLanguage = false
+                onTranslate(out.values + entries.orEmpty().filterNot { it.checked }.map { it.label }, tag)
+            },
+            onDismiss = { pickingLanguage = false },
+        )
+    }
+    if (abroad != null) AbroadDialog(abroad, onClose = onCloseAbroad)
 
     moving?.let { item ->
         MoveToAisleDialog(
@@ -158,6 +206,10 @@ fun ShoppingListScreen(
 @Composable
 private fun ShoppingItems(
     entries: List<MergedShoppingItem>,
+    out: Map<String, String>,
+    oneAway: List<OneAway>,
+    onRestock: (productKey: String) -> Unit,
+    onOpenRecipe: (String) -> Unit,
     onCheckedChange: (List<String>, Boolean) -> Unit,
     onMoveToAisle: (MergedShoppingItem) -> Unit,
 ) {
@@ -165,7 +217,14 @@ private fun ShoppingItems(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 24.dp),
     ) {
-        item {
+        if (out.isNotEmpty()) {
+            // What ran out, said once on a recipe page: it stays here, planned meal or not, until it is bought.
+            item(key = "out") { SectionTitle(stringResource(R.string.were_out)) }
+            items(out.toList(), key = { "out-" + it.first }) { (productKey, name) ->
+                CheckRow(text = name, checked = false, onCheckedChange = { onRestock(productKey) }, modifier = Modifier.animateItem())
+            }
+        }
+        if (entries.isNotEmpty()) item {
             // With the last tick the hint gives way to a word of thanks: earned, and only then.
             val allDone = entries.all { it.checked }
             Text(
@@ -176,14 +235,7 @@ private fun ShoppingItems(
             )
         }
         entries.byAisle().forEach { (aisle, aisleItems) ->
-            item(key = "aisle-${aisle.name}") {
-                Text(
-                    text = stringResource(aisle.label()),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
-                )
-            }
+            item(key = "aisle-${aisle.name}") { SectionTitle(stringResource(aisle.label())) }
             items(aisleItems, key = { it.ingredientIds.first() }) { item ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.animateItem()) {
                     CheckRow(
@@ -198,7 +250,32 @@ private fun ShoppingItems(
                 }
             }
         }
+        if (oneAway.isNotEmpty()) {
+            // The other side of running out: what one purchase would put back on the table.
+            item(key = "one-away") { SectionTitle(stringResource(R.string.one_away)) }
+            items(oneAway, key = { "away-" + it.recipeId }) { recipe ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onOpenRecipe(recipe.recipeId) }
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                ) {
+                    Text(recipe.title, style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.one_away_missing, recipe.missing), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
     }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+    )
 }
 
 @Composable
@@ -223,6 +300,75 @@ private fun MoveToAisleDialog(item: MergedShoppingItem, onMove: (Aisle) -> Unit,
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** The languages by their own name in the app's language, A to Z. */
+@Composable
+private fun LanguageDialog(languages: List<String>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    val locale = currentLocale()
+    val named = remember(languages, locale) {
+        languages.map { it to Locale.forLanguageTag(it).getDisplayLanguage(locale).replaceFirstChar(Char::uppercase) }.sortedBy { it.second }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.abroad_pick)) },
+        text = {
+            LazyColumn {
+                items(named, key = { it.first }) { (tag, name) ->
+                    Text(
+                        text = name,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onPick(tag) }
+                            .padding(vertical = 12.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** The whole screen in large type, to read out or to hold up to the shop assistant; the cook's own words sit small under each line. */
+@Composable
+private fun AbroadDialog(abroad: Abroad, onClose: () -> Unit) {
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.safeDrawingPadding()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    AppIconButton(R.drawable.ic_close, stringResource(R.string.close), onClick = onClose)
+                    Text(stringResource(R.string.abroad_title), style = MaterialTheme.typography.titleLarge)
+                }
+                when (abroad) {
+                    Abroad.Translating -> Column(
+                        modifier = Modifier.fillMaxSize().padding(32.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        CircularProgressIndicator()
+                        Text(stringResource(R.string.abroad_working), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp))
+                    }
+
+                    Abroad.Failed -> Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+                        Text(stringResource(R.string.abroad_failed), textAlign = TextAlign.Center)
+                    }
+
+                    is Abroad.Ready -> LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp)) {
+                        item {
+                            Text(stringResource(R.string.abroad_hint), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 8.dp))
+                        }
+                        items(abroad.lines) { (translated, original) ->
+                            Column(modifier = Modifier.padding(vertical = 10.dp)) {
+                                Text(translated, style = MaterialTheme.typography.headlineMedium)
+                                Text(original, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 /** The list in shop order: the aisles as they come walking in, each with its items in list order. */

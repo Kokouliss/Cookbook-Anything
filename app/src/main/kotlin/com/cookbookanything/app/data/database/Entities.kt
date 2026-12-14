@@ -49,6 +49,8 @@ data class RecipeEntity(
     @ColumnInfo(defaultValue = "0") val pinned: Boolean = false,
     // Version 6.
     val video: String? = null,
+    // Version 7.
+    val makes: Int? = null,
 )
 
 @Entity(
@@ -70,6 +72,7 @@ data class IngredientEntity(
     val checked: Boolean,
     val position: Int,
     @ColumnInfo(defaultValue = "0") val optional: Boolean = false,
+    val pencil: String? = null,
 )
 
 @Entity(
@@ -90,6 +93,7 @@ data class StepEntity(
     val text: String,
     val done: Boolean,
     val position: Int,
+    val pencil: String? = null,
 )
 
 /** A photo of the recipe itself ([stepId] is null) or of one of its steps. */
@@ -197,6 +201,8 @@ data class RecipeSummaryRow(
     val coverPhoto: String?,
     /** All ingredient lines joined by line breaks; null when the recipe has none. */
     val ingredientLines: String?,
+    /** All step texts joined by line breaks; null when the recipe has none. */
+    val stepLines: String?,
     val servings: Int?,
     val prepMinutes: Int?,
     val cookMinutes: Int?,
@@ -208,6 +214,7 @@ data class RecipeSummaryRow(
     val lastCookedAt: Long?,
     val tags: String?,
     val pinned: Boolean,
+    val updatedAt: Long,
 )
 
 data class ScheduledRecipeRow(

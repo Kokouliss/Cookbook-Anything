@@ -48,6 +48,26 @@ class RecipeTranslator @Inject constructor(private val preferences: ImportPrefer
         }.getOrNull()
     }
 
+    /**
+     * [lines] in the language [targetTag], line for line: a shopping list for a shop abroad. Null when it
+     * cannot be done: no internet the first time a language is used, or a language ML Kit does not have.
+     */
+    suspend fun translateLines(lines: List<String>, targetTag: String): List<String>? = runCatching {
+        val target = TranslateLanguage.fromLanguageTag(targetTag) ?: return null
+        val detected = LanguageIdentification.getClient().use { it.identifyLanguage(lines.joinToString("\n").take(SAMPLE_CHARS)).await() }
+        // A list too short to tell is taken to be in the phone's language.
+        val source = TranslateLanguage.fromLanguageTag(detected) ?: TranslateLanguage.fromLanguageTag(Locale.getDefault().language) ?: return null
+        if (source == target) return lines
+        val options = TranslatorOptions.Builder().setSourceLanguage(source).setTargetLanguage(target).build()
+        Translation.getClient(options).use { translator ->
+            translator.downloadModelIfNeeded(DownloadConditions.Builder().build()).await()
+            lines.map { translator.translate(it).await() }
+        }
+    }.getOrNull()
+
+    /** The languages a list can be turned into, as BCP-47 tags. */
+    val languages: List<String> get() = TranslateLanguage.getAllLanguages()
+
     private companion object {
         /** Enough text to tell the language; the whole recipe is not needed. */
         const val SAMPLE_CHARS = 1000

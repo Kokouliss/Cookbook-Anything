@@ -65,6 +65,9 @@ class OfflineFirstRecipeRepository @Inject constructor(
     override suspend fun setStepDone(stepId: String, done: Boolean) =
         recipeDao.setStepDone(stepId, done)
 
+    override suspend fun setPencil(id: String, step: Boolean, text: String?) =
+        if (step) recipeDao.setStepPencil(id, text) else recipeDao.setIngredientPencil(id, text)
+
     override suspend fun resetProgress(recipeId: String) = recipeDao.resetProgress(recipeId)
 
     override suspend fun setFavorite(recipeId: String, favorite: Boolean) = recipeDao.setFavorite(recipeId, favorite)
@@ -72,6 +75,8 @@ class OfflineFirstRecipeRepository @Inject constructor(
     override suspend fun setPinned(recipeId: String, pinned: Boolean) = recipeDao.setPinned(recipeId, pinned)
 
     override suspend fun setRating(recipeId: String, rating: Int?) = recipeDao.setRating(recipeId, rating?.coerceIn(1, 5))
+
+    override suspend fun setMakes(recipeId: String, count: Int) = recipeDao.setMakes(recipeId, count)
 
     override suspend fun markCooked(recipeId: String, at: Long, photo: String?) {
         recipeDao.insertCooked(

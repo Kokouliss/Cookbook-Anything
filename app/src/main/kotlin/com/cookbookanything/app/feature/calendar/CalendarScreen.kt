@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cookbookanything.app.R
+import com.cookbookanything.core.domain.cooking.meals
+import androidx.compose.material3.OutlinedButton
 import com.cookbookanything.app.ui.components.AppIcon
 import com.cookbookanything.app.ui.components.AppIconButton
 import com.cookbookanything.app.ui.components.DateTimePickerDialog
@@ -76,6 +78,7 @@ import kotlinx.coroutines.delay
 fun CalendarRoute(
     onOpenRecipe: (String) -> Unit,
     onOpenShoppingList: () -> Unit,
+    onOpenMeal: (recipeIds: List<String>, serveAt: Long) -> Unit,
     viewModel: CalendarViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -83,6 +86,7 @@ fun CalendarRoute(
         uiState = uiState,
         onOpenRecipe = onOpenRecipe,
         onOpenShoppingList = onOpenShoppingList,
+        onOpenMeal = onOpenMeal,
         onSchedule = viewModel::schedule,
         onRemove = viewModel::remove,
         onSetDayNote = viewModel::setDayNote,
@@ -94,6 +98,7 @@ fun CalendarScreen(
     uiState: CalendarUiState,
     onOpenRecipe: (String) -> Unit,
     onOpenShoppingList: () -> Unit,
+    onOpenMeal: (recipeIds: List<String>, serveAt: Long) -> Unit,
     onSchedule: (String, Long, MealSlot?) -> Unit,
     onRemove: (String) -> Unit,
     onSetDayNote: (Long, String) -> Unit,
@@ -190,6 +195,19 @@ fun CalendarScreen(
                     onOpen = { onOpenRecipe(entry.recipeId) },
                     onRemove = { onRemove(entry.id) },
                 )
+            }
+            // Two dishes or more for the same sitting: their steps can be cooked from one list.
+            items(entries.meals().filter { meal -> meal.distinctBy { it.recipeId }.size > 1 }, key = { "meal-" + it.first().id }) { meal ->
+                OutlinedButton(
+                    onClick = { onOpenMeal(meal.map { it.recipeId }.distinct(), meal.maxOf { it.scheduledAt }) },
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                ) {
+                    AppIcon(R.drawable.ic_clock, contentDescription = null)
+                    Text(
+                        text = stringResource(R.string.meal_open, meal.distinctBy { it.recipeId }.joinToString(" + ") { it.recipeTitle }),
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                }
             }
         }
     }

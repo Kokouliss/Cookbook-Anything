@@ -12,6 +12,7 @@ import android.text.TextPaint
 import com.cookbookanything.core.domain.ingredients.isHeading
 import com.cookbookanything.core.domain.ingredients.stepNumbers
 import com.cookbookanything.core.domain.model.Recipe
+import com.cookbookanything.core.domain.share.RecipeQr
 import java.io.File
 import java.io.OutputStream
 
@@ -24,6 +25,7 @@ data class PdfLabels(
     val notes: String = "",
     val optional: String = "",
     val source: String = "",
+    val scan: String = "",
 )
 
 /** Lays a recipe out on A4 pages: title, cover photo, ingredients, then numbered steps with photos. */
@@ -63,6 +65,8 @@ class RecipePdfWriter(private val photoFile: (String) -> File) {
             }
             // Only links are printed; "from a photo" says nothing to a reader.
             recipe.source?.takeIf { it.startsWith("http") }?.let { pages.text("${labels.source}: $it", BODY, spacingAfter = 6f) }
+            // The paper carries the recipe itself: scanned, it comes back with no link that could have died.
+            RecipeQr.modules(recipe)?.let { pages.code(it, labels.scan) }
             pages.finish()
             document.writeTo(output)
         } finally {
@@ -114,6 +118,30 @@ class RecipePdfWriter(private val photoFile: (String) -> File) {
             y += height + 10f
         }
 
+        /** The square code with its one line of explanation beside it. */
+        fun code(modules: Array<BooleanArray>, caption: String) {
+            // The white margin a reader needs around the code, in squares.
+            val quiet = 4
+            val side = (modules.size + 2 * quiet) * CODE_SQUARE
+            val canvas = canvasFor(side + 12f)
+            y += 12f
+            modules.forEachIndexed { row, line ->
+                line.forEachIndexed { column, dark ->
+                    if (dark) {
+                        val left = MARGIN + (column + quiet) * CODE_SQUARE
+                        val top = y + (row + quiet) * CODE_SQUARE
+                        canvas.drawRect(left, top, left + CODE_SQUARE, top + CODE_SQUARE, INK)
+                    }
+                }
+            }
+            val layout = StaticLayout.Builder.obtain(caption, 0, caption.length, BODY, (CONTENT_WIDTH - side - 12f).toInt()).build()
+            canvas.save()
+            canvas.translate(MARGIN + side + 12f, y + (side - layout.height) / 2)
+            layout.draw(canvas)
+            canvas.restore()
+            y += side
+        }
+
         fun gap(height: Float) {
             y += height
         }
@@ -136,6 +164,12 @@ class RecipePdfWriter(private val photoFile: (String) -> File) {
         val SUBHEADING = textPaint(size = 12f, bold = true)
         val BODY = textPaint(size = 12f, bold = false)
         val BITMAP = Paint(Paint.FILTER_BITMAP_FLAG)
+
+        // Half a millimetre a square: the densest code allowed is then 7 cm wide, which a phone reads from a printed sheet.
+        const val CODE_SQUARE = 1.4f
+
+        // No anti-aliasing: grey edges between squares are what readers trip on.
+        val INK = Paint().apply { color = Color.BLACK }
 
         fun textPaint(size: Float, bold: Boolean) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = size

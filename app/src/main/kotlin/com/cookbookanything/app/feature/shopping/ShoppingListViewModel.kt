@@ -3,6 +3,10 @@ package com.cookbookanything.app.feature.shopping
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cookbookanything.app.data.shopping.AislePreferences
+import com.cookbookanything.app.data.shopping.OutOfStock
+import com.cookbookanything.app.data.text.RecipeTranslator
+import com.cookbookanything.core.domain.shopping.OneAway
+import com.cookbookanything.core.domain.shopping.oneAway
 import com.cookbookanything.core.domain.repository.RecipeRepository
 import com.cookbookanything.core.domain.repository.ScheduleRepository
 import com.cookbookanything.core.domain.shopping.Aisle
@@ -21,12 +25,49 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+/** The shopping list for a shop abroad: being translated, translated (each line with its original), or not possible. */
+sealed interface Abroad {
+    data object Translating : Abroad
+    data class Ready(val lines: List<Pair<String, String>>) : Abroad
+    data object Failed : Abroad
+}
+
 @HiltViewModel
 class ShoppingListViewModel @Inject constructor(
     scheduleRepository: ScheduleRepository,
     private val recipeRepository: RecipeRepository,
     private val aislePreferences: AislePreferences,
+    private val outOfStock: OutOfStock,
+    private val translator: RecipeTranslator,
 ) : ViewModel() {
+
+    val languages: List<String> get() = translator.languages
+
+    /** The list in another language, while that screen is open. */
+    val abroad = MutableStateFlow<Abroad?>(null)
+
+    fun translate(lines: List<String>, languageTag: String) {
+        abroad.value = Abroad.Translating
+        viewModelScope.launch {
+            val translated = translator.translateLines(lines, languageTag)
+            // Closed meanwhile: the answer is not wanted any more.
+            if (abroad.value != null) abroad.value = if (translated == null) Abroad.Failed else Abroad.Ready(translated.zip(lines))
+        }
+    }
+
+    fun closeAbroad() {
+        abroad.value = null
+    }
+
+    /** What the kitchen ran out of, name by product key: on the list whatever is planned. */
+    val out: StateFlow<Map<String, String>> = outOfStock.items
+
+    /** Recipes that lack just one of those things. */
+    val oneAway: StateFlow<List<OneAway>> = combine(recipeRepository.observeSummaries(), outOfStock.items) { recipes, out -> recipes.oneAway(out) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Bought, so no longer out. */
+    fun restock(productKey: String) = outOfStock.restock(productKey)
 
     /** Only the next seven days, or everything planned. */
     val thisWeek = MutableStateFlow(false)

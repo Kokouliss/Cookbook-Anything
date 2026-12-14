@@ -19,6 +19,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -94,6 +102,61 @@ fun IndexTab(text: String, selected: Boolean, onClick: () -> Unit, modifier: Mod
                 color = if (selected) scheme.surface else scheme.onSurface,
                 maxLines = 1,
             )
+        }
+    }
+}
+
+/**
+ * What use leaves on a page of a cookbook that is cooked from: a folded corner after [DOG_EAR_AT]
+ * cooks, the ring of a cup after [RING_AT], and a little dust on one nobody opened for a year.
+ */
+data class Wear(val dogEar: Boolean, val ring: Boolean, val dusty: Boolean)
+
+private const val DOG_EAR_AT = 5
+private const val RING_AT = 10
+private const val DUSTY_AFTER_MS = 365L * 24 * 60 * 60 * 1000
+
+/** [updatedAt] counts as a touch too: a recipe edited last month is not forgotten. */
+fun wearOf(timesCooked: Int, lastCookedAt: Long?, updatedAt: Long, now: Long = System.currentTimeMillis()) = Wear(
+    dogEar = timesCooked >= DOG_EAR_AT,
+    ring = timesCooked >= RING_AT,
+    dusty = now - maxOf(lastCookedAt ?: 0, updatedAt) > DUSTY_AFTER_MS,
+)
+
+private val CupStain = Color(0xFF8A5A2B)
+
+/** Draws [wear] over the content: earned by cooking, never switched on, and it says nothing a screen reader needs. */
+@Composable
+fun Modifier.worn(wear: Wear, ear: Dp = 22.dp): Modifier {
+    if (!wear.dogEar && !wear.ring && !wear.dusty) return this
+    val page = MaterialTheme.colorScheme.background
+    val underside = MaterialTheme.colorScheme.surfaceContainerHighest
+    val edge = MaterialTheme.colorScheme.outline
+    return drawWithContent {
+        drawContent()
+        if (wear.dusty) {
+            // A veil and a few specks, the same ones each time.
+            drawRect(page.copy(alpha = 0.3f))
+            repeat(14) { speck ->
+                val x = size.width * ((speck * 37 % 100) / 100f)
+                val y = size.height * ((speck * 61 % 100) / 100f)
+                drawCircle(edge.copy(alpha = 0.35f), radius = (1 + speck % 2).dp.toPx(), center = Offset(x, y))
+            }
+        }
+        if (wear.ring) {
+            // Not a whole circle: the cup never sat quite flat.
+            val radius = minOf(size.minDimension * 0.22f, 26.dp.toPx())
+            val corner = Offset(size.width * 0.12f, size.height - radius * 2 - size.height * 0.1f)
+            drawArc(CupStain.copy(alpha = 0.4f), 25f, 300f, false, corner, Size(radius * 2, radius * 2), style = Stroke(radius * 0.14f, cap = StrokeCap.Round))
+            drawArc(CupStain.copy(alpha = 0.18f), 60f, 200f, false, corner + Offset(radius * 0.12f, radius * 0.12f), Size(radius * 1.76f, radius * 1.76f), style = Stroke(radius * 0.08f))
+        }
+        if (wear.dogEar) {
+            val fold = ear.toPx()
+            // The corner is gone from the page, and lies folded over it.
+            drawPath(Path().apply { moveTo(size.width - fold, 0f); lineTo(size.width, 0f); lineTo(size.width, fold); close() }, page)
+            val flap = Path().apply { moveTo(size.width - fold, 0f); lineTo(size.width - fold, fold); lineTo(size.width, fold); close() }
+            drawPath(flap, underside)
+            drawPath(flap, edge.copy(alpha = 0.6f), style = Stroke(1.dp.toPx()))
         }
     }
 }

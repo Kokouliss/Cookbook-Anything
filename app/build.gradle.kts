@@ -105,4 +105,6 @@ dependencies {
     // On-device translation of imported recipes; the language packs download at first use.
     implementation(libs.mlkit.translate)
     implementation(libs.mlkit.language.id)
+    // Google's own scanner screen for the code on a printed recipe: no camera permission to ask for.
+    implementation(libs.play.services.code.scanner)
 }

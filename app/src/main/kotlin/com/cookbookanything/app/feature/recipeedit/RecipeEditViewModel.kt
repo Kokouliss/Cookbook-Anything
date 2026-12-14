@@ -352,6 +352,7 @@ class RecipeEditViewModel @AssistedInject constructor(
                 rating = original?.rating,
                 favorite = original?.favorite ?: false,
                 pinned = original?.pinned ?: false,
+                makes = original?.makes,
                 photos = state.photos,
                 ingredients = state.ingredients.filter { it.text.isNotBlank() }.map { it.copy(text = it.text.trim()) },
                 steps = state.steps.filterNot { it.isBlank() }.map { it.copy(text = it.text.trim()) },

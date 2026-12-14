@@ -7,6 +7,7 @@ import com.cookbookanything.app.data.cook.CookingPrompts
 import com.cookbookanything.app.data.photos.PhotoStore
 import com.cookbookanything.app.data.repository.RecipeTrash
 import com.cookbookanything.app.data.share.PdfLabels
+import com.cookbookanything.app.data.shopping.OutOfStock
 import com.cookbookanything.app.data.share.RecipeSharer
 import com.cookbookanything.app.data.text.LinkRecipeReader
 import com.cookbookanything.app.reminders.CookingTimer
@@ -40,6 +41,8 @@ sealed interface RecipeDetailUiState {
         val recipe: Recipe,
         val categoryName: String?,
         val upcoming: List<ScheduledRecipe>,
+        /** Product keys of what the kitchen has run out of. */
+        val out: Set<String> = emptySet(),
     ) : RecipeDetailUiState
 }
 
@@ -68,7 +71,11 @@ class RecipeDetailViewModel @AssistedInject constructor(
     private val photoStore: PhotoStore,
     private val recipeTrash: RecipeTrash,
     private val linkRecipeReader: LinkRecipeReader,
+    private val outOfStock: OutOfStock,
 ) : ViewModel() {
+
+    /** "We're out of this": the next shopping list carries it until it is ticked there. */
+    fun setOut(ingredientLine: String, out: Boolean) = outOfStock.setOut(ingredientLine, out)
 
     /**
      * The video file to play for [link] in place of its site's player, or null to use the player.
@@ -92,7 +99,8 @@ class RecipeDetailViewModel @AssistedInject constructor(
         recipeRepository.observeRecipe(recipeId),
         categoryRepository.observeCategories(),
         scheduleRepository.observeSchedule(),
-    ) { recipe, categories, schedule ->
+        outOfStock.items,
+    ) { recipe, categories, schedule, out ->
         if (recipe == null) {
             RecipeDetailUiState.NotFound
         } else {
@@ -101,6 +109,7 @@ class RecipeDetailViewModel @AssistedInject constructor(
                 recipe = recipe,
                 categoryName = categories.firstOrNull { it.id == recipe.categoryId }?.name,
                 upcoming = schedule.filter { it.recipeId == recipeId && it.scheduledAt >= now },
+                out = out.keys,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecipeDetailUiState.Loading)
@@ -163,6 +172,17 @@ class RecipeDetailViewModel @AssistedInject constructor(
     fun markCooked(photo: Uri? = null) {
         dismissCookPrompt()
         viewModelScope.launch { recipeRepository.markCooked(recipeId, photo = photo?.let { photoStore.import(it) }) }
+    }
+
+    /** The pieces counted in cooking mode become the recipe's yield. */
+    /** Blank text, or the printed line unchanged, rubs the pencil out. */
+    fun setPencil(id: String, step: Boolean, text: String?, printed: String) {
+        val pencil = text?.trim()?.takeIf { it.isNotEmpty() && it != printed.trim() }
+        viewModelScope.launch { recipeRepository.setPencil(id, step, pencil) }
+    }
+
+    fun setMakes(count: Int) {
+        viewModelScope.launch { recipeRepository.setMakes(recipeId, count) }
     }
 
     /** One timer at a time: starting another replaces it. It rings through a notification, so leaving the screen is fine. */

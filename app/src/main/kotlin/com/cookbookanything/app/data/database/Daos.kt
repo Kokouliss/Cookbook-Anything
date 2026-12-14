@@ -12,11 +12,12 @@ import kotlinx.coroutines.flow.Flow
 abstract class RecipeDao {
     @Query(
         """
-        SELECT r.id, r.title, r.categoryId, r.servings, r.prepMinutes, r.cookMinutes, r.waitMinutes, r.rating, r.favorite, r.source, r.tags, r.pinned,
+        SELECT r.id, r.title, r.categoryId, r.updatedAt, r.servings, r.prepMinutes, r.cookMinutes, r.waitMinutes, r.rating, r.favorite, r.source, r.tags, r.pinned,
             (SELECT p.fileName FROM photos p
              WHERE p.recipeId = r.id AND p.stepId IS NULL
              ORDER BY p.position LIMIT 1) AS coverPhoto,
-            (SELECT group_concat(i.text, char(10)) FROM ingredients i WHERE i.recipeId = r.id) AS ingredientLines,
+            (SELECT group_concat(COALESCE(i.pencil, i.text), char(10)) FROM ingredients i WHERE i.recipeId = r.id) AS ingredientLines,
+            (SELECT group_concat(COALESCE(s.pencil, s.text), char(10)) FROM steps s WHERE s.recipeId = r.id) AS stepLines,
             (SELECT COUNT(*) FROM cooked c WHERE c.recipeId = r.id) AS timesCooked,
             (SELECT MAX(c.cookedAt) FROM cooked c WHERE c.recipeId = r.id) AS lastCookedAt
         FROM recipes r
@@ -93,11 +94,20 @@ abstract class RecipeDao {
     @Query("UPDATE steps SET done = :done WHERE id = :id")
     abstract suspend fun setStepDone(id: String, done: Boolean)
 
+    @Query("UPDATE ingredients SET pencil = :pencil WHERE id = :id")
+    abstract suspend fun setIngredientPencil(id: String, pencil: String?)
+
+    @Query("UPDATE steps SET pencil = :pencil WHERE id = :id")
+    abstract suspend fun setStepPencil(id: String, pencil: String?)
+
     @Query("UPDATE recipes SET favorite = :favorite WHERE id = :id")
     abstract suspend fun setFavorite(id: String, favorite: Boolean)
 
     @Query("UPDATE recipes SET pinned = :pinned WHERE id = :id")
     abstract suspend fun setPinned(id: String, pinned: Boolean)
+
+    @Query("UPDATE recipes SET makes = :makes WHERE id = :id")
+    abstract suspend fun setMakes(id: String, makes: Int)
 
     @Query("UPDATE recipes SET rating = :rating WHERE id = :id")
     abstract suspend fun setRating(id: String, rating: Int?)
@@ -174,7 +184,7 @@ interface ScheduleDao {
     // A recipe planned more than once is listed once, at its earliest date. Optional ingredients stay off the list.
     @Query(
         """
-        SELECT i.id AS ingredientId, i.text, i.checked, r.id AS recipeId, r.title AS recipeTitle
+        SELECT i.id AS ingredientId, COALESCE(i.pencil, i.text) AS text, i.checked, r.id AS recipeId, r.title AS recipeTitle
         FROM ingredients i
         JOIN recipes r ON r.id = i.recipeId
         JOIN (
@@ -200,7 +210,7 @@ interface ScheduleDao {
     /** Ingredients of the recipes planned from [from] up to (not including) [to]. */
     @Query(
         """
-        SELECT i.id AS ingredientId, i.text, i.checked, r.id AS recipeId, r.title AS recipeTitle
+        SELECT i.id AS ingredientId, COALESCE(i.pencil, i.text) AS text, i.checked, r.id AS recipeId, r.title AS recipeTitle
         FROM ingredients i JOIN recipes r ON r.id = i.recipeId
         WHERE r.id IN (SELECT recipeId FROM schedules WHERE scheduledAt >= :from AND scheduledAt < :to) AND i.optional = 0
         ORDER BY r.id, i.position

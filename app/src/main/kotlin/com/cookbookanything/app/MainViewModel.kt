@@ -16,6 +16,9 @@ import com.cookbookanything.core.domain.FreeTier
 import com.cookbookanything.core.domain.repository.EntitlementRepository
 import com.cookbookanything.core.domain.repository.RecipeRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import com.cookbookanything.core.domain.share.RecipeQr
+import com.cookbookanything.core.domain.share.toRecipe
+import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
@@ -45,6 +48,9 @@ sealed interface MainEvent {
     /** Opens the editor with a recipe read off shared screenshots. */
     data class NewRecipeFromPhotos(val uris: List<String>) : MainEvent
     data object ImportFailed : MainEvent
+
+    /** [unavailable]: the scanner itself could not open; otherwise the code was not a recipe. */
+    data class ScanFailed(val unavailable: Boolean) : MainEvent
     data object LimitReached : MainEvent
     data class BackupRestored(val added: Int) : MainEvent
     data class BackupSaved(val success: Boolean) : MainEvent
@@ -153,6 +159,18 @@ class MainViewModel @Inject constructor(
                 recipeRepository.saveRecipe(recipe)
                 eventChannel.send(MainEvent.OpenRecipe(recipe.id))
             }
+        }
+    }
+
+    /** Takes in the code on a printed recipe; [text] is null when the scanner could not start. */
+    fun importScan(text: String?) {
+        viewModelScope.launch {
+            val shared = text?.let(RecipeQr::read)
+            if (shared == null) return@launch eventChannel.send(MainEvent.ScanFailed(unavailable = text == null))
+            if (!canAddRecipe()) return@launch eventChannel.send(MainEvent.LimitReached)
+            val recipe = shared.toRecipe(newId = { UUID.randomUUID().toString() }, photoNames = emptyMap(), now = System.currentTimeMillis())
+            recipeRepository.saveRecipe(recipe)
+            eventChannel.send(MainEvent.OpenRecipe(recipe.id))
         }
     }
 
