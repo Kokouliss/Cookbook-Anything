@@ -10,7 +10,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -188,16 +192,24 @@ fun CheckRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     detail: String? = null,
+    onLongClick: (() -> Unit)? = null,
+    onLongClickLabel: String? = null,
 ) {
     val haptics = LocalHapticFeedback.current
+    val toggle = {
+        haptics.toggle(!checked)
+        onCheckedChange(!checked)
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
             // The whole row is the checkbox: one thing to touch, read out with its state.
-            .toggleable(value = checked, role = Role.Checkbox) {
-                haptics.toggle(it)
-                onCheckedChange(it)
-            }
+            .then(
+                if (onLongClick == null) Modifier.toggleable(value = checked, role = Role.Checkbox) { toggle() }
+                else Modifier
+                    .semantics { toggleableState = ToggleableState(checked) }
+                    .combinedClickable(role = Role.Checkbox, onLongClickLabel = onLongClickLabel, onLongClick = onLongClick, onClick = toggle),
+            )
             .heightIn(min = 56.dp)
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,

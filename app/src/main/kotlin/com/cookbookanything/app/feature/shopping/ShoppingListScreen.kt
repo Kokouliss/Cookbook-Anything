@@ -46,16 +46,23 @@ import com.cookbookanything.app.ui.components.EmptyState
 import com.cookbookanything.app.ui.theme.appBarColors
 import com.cookbookanything.core.domain.shopping.Aisle
 import com.cookbookanything.core.domain.shopping.MergedShoppingItem
+import com.cookbookanything.core.domain.shopping.OneAway
 import com.cookbookanything.core.domain.shopping.toBuyText
 
 private const val LIST_ANYTHING_PACKAGE = "com.kokouliss.listanything"
 
 @Composable
-fun ShoppingListRoute(onBack: () -> Unit, onPlanMeal: () -> Unit, viewModel: ShoppingListViewModel = hiltViewModel()) {
+fun ShoppingListRoute(onBack: () -> Unit, onPlanMeal: () -> Unit, onOpenRecipe: (String) -> Unit, viewModel: ShoppingListViewModel = hiltViewModel()) {
     val items by viewModel.items.collectAsStateWithLifecycle()
     val thisWeek by viewModel.thisWeek.collectAsStateWithLifecycle()
+    val out by viewModel.out.collectAsStateWithLifecycle()
+    val oneAway by viewModel.oneAway.collectAsStateWithLifecycle()
     ShoppingListScreen(
         entries = items,
+        out = out,
+        oneAway = oneAway,
+        onRestock = viewModel::restock,
+        onOpenRecipe = onOpenRecipe,
         thisWeek = thisWeek,
         onThisWeek = viewModel::setThisWeek,
         onBack = onBack,
@@ -68,6 +75,10 @@ fun ShoppingListRoute(onBack: () -> Unit, onPlanMeal: () -> Unit, viewModel: Sho
 @Composable
 fun ShoppingListScreen(
     entries: List<MergedShoppingItem>?,
+    out: Map<String, String>,
+    oneAway: List<OneAway>,
+    onRestock: (productKey: String) -> Unit,
+    onOpenRecipe: (String) -> Unit,
     thisWeek: Boolean,
     onThisWeek: (Boolean) -> Unit,
     onBack: () -> Unit,
@@ -90,16 +101,17 @@ fun ShoppingListScreen(
                     AppIconButton(R.drawable.ic_arrow_back, stringResource(R.string.back), onClick = onBack)
                 },
                 actions = {
-                    if (!entries.isNullOrEmpty()) {
+                    if (!entries.isNullOrEmpty() || out.isNotEmpty()) {
                         AppIconButton(
                             icon = R.drawable.ic_send,
                             contentDescription = stringResource(if (listAnythingInstalled) R.string.shopping_send else R.string.shopping_share),
                             label = stringResource(R.string.label_send),
                             onClick = {
                                 // List Anything takes each line as an item, so it gets the flat list; anyone else gets the aisles.
-                                val text = if (listAnythingInstalled) entries.toBuyText() else entries.byAisle().joinToString("\n\n") { (aisle, items) ->
+                                val planned = entries.orEmpty()
+                                val text = (out.values + if (listAnythingInstalled) planned.toBuyText() else planned.byAisle().joinToString("\n\n") { (aisle, items) ->
                                     context.getString(aisle.label()) + "\n" + items.filterNot { it.checked }.joinToString("\n") { it.label }
-                                }
+                                }).filter { it.isNotEmpty() }.joinToString("\n")
                                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
                                 if (listAnythingInstalled) send.setPackage(LIST_ANYTHING_PACKAGE)
                                 context.startActivity(if (listAnythingInstalled) send else Intent.createChooser(send, shareTitle))
@@ -128,7 +140,7 @@ fun ShoppingListScreen(
             when {
                 entries == null -> Unit
 
-                entries.isEmpty() -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                entries.isEmpty() && out.isEmpty() && oneAway.isEmpty() -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     EmptyState(
                         doodle = Doodle.Basket,
                         title = stringResource(R.string.shopping_empty_title),
@@ -138,7 +150,7 @@ fun ShoppingListScreen(
                     )
                 }
 
-                else -> ShoppingItems(entries, onCheckedChange, onMoveToAisle = { moving = it })
+                else -> ShoppingItems(entries, out, oneAway, onRestock, onOpenRecipe, onCheckedChange, onMoveToAisle = { moving = it })
             }
         }
     }
@@ -158,6 +170,10 @@ fun ShoppingListScreen(
 @Composable
 private fun ShoppingItems(
     entries: List<MergedShoppingItem>,
+    out: Map<String, String>,
+    oneAway: List<OneAway>,
+    onRestock: (productKey: String) -> Unit,
+    onOpenRecipe: (String) -> Unit,
     onCheckedChange: (List<String>, Boolean) -> Unit,
     onMoveToAisle: (MergedShoppingItem) -> Unit,
 ) {
@@ -165,7 +181,14 @@ private fun ShoppingItems(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 24.dp),
     ) {
-        item {
+        if (out.isNotEmpty()) {
+            // What ran out, said once on a recipe page: it stays here, planned meal or not, until it is bought.
+            item(key = "out") { SectionTitle(stringResource(R.string.were_out)) }
+            items(out.toList(), key = { "out-" + it.first }) { (productKey, name) ->
+                CheckRow(text = name, checked = false, onCheckedChange = { onRestock(productKey) }, modifier = Modifier.animateItem())
+            }
+        }
+        if (entries.isNotEmpty()) item {
             // With the last tick the hint gives way to a word of thanks: earned, and only then.
             val allDone = entries.all { it.checked }
             Text(
@@ -176,14 +199,7 @@ private fun ShoppingItems(
             )
         }
         entries.byAisle().forEach { (aisle, aisleItems) ->
-            item(key = "aisle-${aisle.name}") {
-                Text(
-                    text = stringResource(aisle.label()),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
-                )
-            }
+            item(key = "aisle-${aisle.name}") { SectionTitle(stringResource(aisle.label())) }
             items(aisleItems, key = { it.ingredientIds.first() }) { item ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.animateItem()) {
                     CheckRow(
@@ -198,7 +214,32 @@ private fun ShoppingItems(
                 }
             }
         }
+        if (oneAway.isNotEmpty()) {
+            // The other side of running out: what one purchase would put back on the table.
+            item(key = "one-away") { SectionTitle(stringResource(R.string.one_away)) }
+            items(oneAway, key = { "away-" + it.recipeId }) { recipe ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onOpenRecipe(recipe.recipeId) }
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                ) {
+                    Text(recipe.title, style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.one_away_missing, recipe.missing), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
     }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+    )
 }
 
 @Composable

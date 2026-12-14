@@ -5,6 +5,7 @@ import com.cookbookanything.core.domain.ingredients.ParsedIngredient
 import com.cookbookanything.core.domain.ingredients.UnitKind
 import com.cookbookanything.core.domain.ingredients.isHeading
 import com.cookbookanything.core.domain.ingredients.parseIngredient
+import com.cookbookanything.core.domain.model.RecipeSummary
 import com.cookbookanything.core.domain.model.ShoppingItem
 import com.cookbookanything.core.domain.scaling.formatAmount
 
@@ -77,3 +78,16 @@ private val metricSums = setOf(MeasureUnit.GRAM, MeasureUnit.KILOGRAM, MeasureUn
 private val MeasureUnit?.likesFractions: Boolean get() = this == null || kind == UnitKind.COUNT || this in setOf(MeasureUnit.TEASPOON, MeasureUnit.TABLESPOON, MeasureUnit.CUP)
 
 private fun ParsedIngredient.formatted(): String = formatAmount(amount!!, glyphs = unit.likesFractions)
+
+/** A recipe that could be cooked but for one thing the kitchen is out of: [missing] is that thing's name. */
+data class OneAway(val recipeId: String, val title: String, val missing: String)
+
+/**
+ * The recipes that need exactly one of the products in [out] (name by product key). Only what is
+ * missing is known, so "one thing away" means one thing the cook said has run out.
+ */
+fun List<RecipeSummary>.oneAway(out: Map<String, String>): List<OneAway> = if (out.isEmpty()) emptyList() else mapNotNull { recipe ->
+    val missing = recipe.ingredients.lines().filterNot { it.isBlank() || isHeading(it) }
+        .map { parseIngredient(it).productKey }.filter { it in out }.distinct()
+    missing.singleOrNull()?.let { OneAway(recipe.id, recipe.title, out.getValue(it)) }
+}

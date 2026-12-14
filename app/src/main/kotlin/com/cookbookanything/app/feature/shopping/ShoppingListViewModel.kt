@@ -3,6 +3,9 @@ package com.cookbookanything.app.feature.shopping
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cookbookanything.app.data.shopping.AislePreferences
+import com.cookbookanything.app.data.shopping.OutOfStock
+import com.cookbookanything.core.domain.shopping.OneAway
+import com.cookbookanything.core.domain.shopping.oneAway
 import com.cookbookanything.core.domain.repository.RecipeRepository
 import com.cookbookanything.core.domain.repository.ScheduleRepository
 import com.cookbookanything.core.domain.shopping.Aisle
@@ -26,7 +29,18 @@ class ShoppingListViewModel @Inject constructor(
     scheduleRepository: ScheduleRepository,
     private val recipeRepository: RecipeRepository,
     private val aislePreferences: AislePreferences,
+    private val outOfStock: OutOfStock,
 ) : ViewModel() {
+
+    /** What the kitchen ran out of, name by product key: on the list whatever is planned. */
+    val out: StateFlow<Map<String, String>> = outOfStock.items
+
+    /** Recipes that lack just one of those things. */
+    val oneAway: StateFlow<List<OneAway>> = combine(recipeRepository.observeSummaries(), outOfStock.items) { recipes, out -> recipes.oneAway(out) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Bought, so no longer out. */
+    fun restock(productKey: String) = outOfStock.restock(productKey)
 
     /** Only the next seven days, or everything planned. */
     val thisWeek = MutableStateFlow(false)

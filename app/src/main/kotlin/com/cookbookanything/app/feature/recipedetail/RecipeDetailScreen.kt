@@ -100,6 +100,7 @@ import com.cookbookanything.core.domain.cooking.Tool
 import com.cookbookanything.core.domain.cooking.prepAhead
 import com.cookbookanything.core.domain.cooking.washingUp
 import com.cookbookanything.core.domain.ingredients.isHeading
+import com.cookbookanything.core.domain.ingredients.parseIngredient
 import com.cookbookanything.core.domain.ingredients.stepNumbers
 import com.cookbookanything.core.domain.model.Comment
 import com.cookbookanything.core.domain.model.Ingredient
@@ -173,6 +174,7 @@ fun RecipeDetailRoute(
         newCameraTarget = viewModel::newCameraTarget,
         onDismissCookPrompt = viewModel::dismissCookPrompt,
         onIngredientChecked = viewModel::setIngredientChecked,
+        onOut = viewModel::setOut,
         onStepDone = viewModel::setStepDone,
         onResetProgress = viewModel::resetProgress,
         onFavorite = viewModel::setFavorite,
@@ -213,6 +215,7 @@ fun RecipeDetailScreen(
     newCameraTarget: () -> Uri,
     onDismissCookPrompt: () -> Unit,
     onIngredientChecked: (String, Boolean) -> Unit,
+    onOut: (ingredientLine: String, out: Boolean) -> Unit,
     onStepDone: (String, Boolean) -> Unit,
     onResetProgress: () -> Unit,
     onFavorite: (Boolean) -> Unit,
@@ -315,6 +318,7 @@ fun RecipeDetailScreen(
                 contentPadding = padding,
                 onStartCooking = onStartCooking,
                 onIngredientChecked = onIngredientChecked,
+                onOut = onOut,
                 onStepDone = onStepDone,
                 onResetProgress = onResetProgress,
                 onRate = onRate,
@@ -353,6 +357,7 @@ private fun RecipeContent(
     contentPadding: PaddingValues,
     onStartCooking: (servings: Int?, measurement: MeasurementSystem) -> Unit,
     onIngredientChecked: (String, Boolean) -> Unit,
+    onOut: (ingredientLine: String, out: Boolean) -> Unit,
     onStepDone: (String, Boolean) -> Unit,
     onResetProgress: () -> Unit,
     onRate: (Int) -> Unit,
@@ -544,13 +549,29 @@ private fun RecipeContent(
                 if (isHeading(ingredient.text)) {
                     ListHeading(ingredient.text)
                 } else {
+                    val out = remember(ingredient.text, uiState.out) { parseIngredient(ingredient.text).productKey in uiState.out }
                     CheckRow(
                         text = convertIngredient(scaleIngredient(ingredient.text, scale), measurement) +
                             if (ingredient.optional) " " + stringResource(R.string.optional_mark) else "",
                         checked = ingredient.checked,
                         onCheckedChange = { onIngredientChecked(ingredient.id, it) },
+                        detail = if (out) stringResource(R.string.were_out_detail) else null,
+                        // Held, not tapped: running out is rarer than ticking, and must not happen by accident.
+                        onLongClick = {
+                            haptics.performHapticFeedback(Touch.Done)
+                            onOut(ingredient.text, !out)
+                        },
+                        onLongClickLabel = stringResource(R.string.were_out),
                     )
                 }
+            }
+            item {
+                Text(
+                    text = stringResource(R.string.were_out_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
             }
         }
 

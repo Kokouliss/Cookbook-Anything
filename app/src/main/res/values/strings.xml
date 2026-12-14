@@ -197,6 +197,11 @@
     <string name="shopping_send">Send to List Anything</string>
     <string name="shopping_share">Share the list</string>
     <string name="shopping_from">From: %1$s</string>
+    <string name="were_out">We’re out</string>
+    <string name="were_out_detail">We’re out. It’s on the shopping list.</string>
+    <string name="were_out_hint">Press and hold an ingredient when you run out of it.</string>
+    <string name="one_away">One thing away</string>
+    <string name="one_away_missing">Only %1$s is missing</string>
 
     <!-- Automatic backups -->
     <string name="backup_auto">Automatic backups</string>
@@ -275,6 +280,7 @@
     <string name="whats_new">What’s new</string>
     <string name="whats_new_title">What’s new in version %1$s</string>
     <string-array name="whats_new_items">
+        <item>“We’re out”: press and hold any ingredient when you run out of it. It waits on the shopping list until you tick it, and the list shows the recipes that are one thing away.</item>
         <item>A take-with list on each recipe, for cooking at a friend’s or on holiday: the ingredients and the pots and tools to carry, ready to share.</item>
         <item>Each recipe says what it will leave in the sink (frying pan, pot, bowl) before you start, and the recipes can be put in order of least washing-up.</item>
         <item>A recipe that says “soak overnight” or “marinate for 4 hours” reminds you when that is due, not only when it is time to cook.</item>

@@ -33,6 +33,7 @@ A personal cookbook app for Android. Keep your own recipes with ingredients, ste
 - The night-before nudge: a planned recipe whose ingredients or steps say “soak overnight”, “από το προηγούμενο βράδυ”, “marinate for 4 hours” or “butter at room temperature” gets a second reminder when that head start is due (19:00 the evening before, or that many hours earlier), and the recipe page says so under the planned date
 - The washing-up list: under a recipe's times, the pots and tools its steps name or imply (“grate” means a grater, “τσιγαρίζουμε” a frying pan), each kind once, and “Least washing-up” as an order of the recipe list. It is read from the words, so it is a guess
 - The take-with list (the ⋮ menu of a recipe): its ingredients plus the pots and tools from the washing-up list, shared as plain lines
+- The “we’re out” list: press and hold an ingredient on a recipe page to say it has run out. It stays at the top of the shopping list, planned meal or not, until it is ticked there, and “One thing away” lists the recipes that lack only one such thing. Only what is missing is recorded; it is kept on the phone and is not part of a backup
 - Light and dark, chosen in Settings
 - The free version holds 5 recipes at a time
 

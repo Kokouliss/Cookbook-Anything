@@ -220,7 +220,7 @@ fun CookbookApp(viewModel: MainViewModel) {
                             )
                         }
                         entry<ShoppingListKey> {
-                            ShoppingListRoute(onBack = { backStack.removeLastOrNull() }, onPlanMeal = openCalendar)
+                            ShoppingListRoute(onBack = { backStack.removeLastOrNull() }, onPlanMeal = openCalendar, onOpenRecipe = { backStack.add(RecipeDetailKey(it)) })
                         }
                         entry<CategoriesKey> {
                             CategoriesRoute(onBack = { backStack.removeLastOrNull() })

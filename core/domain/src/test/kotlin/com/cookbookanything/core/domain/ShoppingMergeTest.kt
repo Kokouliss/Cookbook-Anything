@@ -1,7 +1,11 @@
 package com.cookbookanything.core.domain
 
+import com.cookbookanything.core.domain.ingredients.productKey
+import com.cookbookanything.core.domain.model.RecipeSummary
 import com.cookbookanything.core.domain.model.ShoppingItem
+import com.cookbookanything.core.domain.shopping.OneAway
 import com.cookbookanything.core.domain.shopping.merged
+import com.cookbookanything.core.domain.shopping.oneAway
 import com.cookbookanything.core.domain.shopping.toBuyText
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -59,5 +63,17 @@ class ShoppingMergeTest {
             item("b", "3 lemons", "A"),
         ).merged().toBuyText()
         assertEquals("3 lemons", text)
+    }
+
+    @Test
+    fun `one thing away means exactly one missing product`() {
+        val out = mapOf(productKey("eggs") to "eggs", productKey("butter") to "butter")
+        val recipes = listOf(
+            RecipeSummary("1", "Omelette", null, null, ingredients = "3 Eggs\nsalt"),
+            RecipeSummary("2", "Cake", null, null, ingredients = "2 eggs\n100 g butter\nflour"),
+            RecipeSummary("3", "Salad", null, null, ingredients = "tomatoes"),
+        )
+        assertEquals(listOf(OneAway("1", "Omelette", "eggs")), recipes.oneAway(out))
+        assertEquals(emptyList(), recipes.oneAway(emptyMap()))
     }
 }
