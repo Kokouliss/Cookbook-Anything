@@ -212,6 +212,7 @@ data class RecipeSummaryRow(
     val lastCookedAt: Long?,
     val tags: String?,
     val pinned: Boolean,
+    val updatedAt: Long,
 )
 
 data class ScheduledRecipeRow(

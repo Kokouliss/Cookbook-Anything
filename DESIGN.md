@@ -50,4 +50,5 @@ Warm, brief, a little wry. Like a note left on the fridge.
 
 - **Stamps** (`Stamp`): red, tilted, in capitals. Only for something the cook earned: cooked, favourite.
 - **Index tabs** (`IndexTab`): categories stand on a rule like the tabs of a ring binder.
+- **Wear** (`worn`): a folded corner after five cooks, a cup ring after ten, a little dust after a year untouched. Earned by cooking, never a setting.
 - **Undo, not "Are you sure?"**: deleting a recipe hides it and offers Undo (`RecipeTrash`).

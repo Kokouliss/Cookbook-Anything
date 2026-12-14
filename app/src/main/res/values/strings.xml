@@ -296,6 +296,7 @@
     <string name="whats_new">What’s new</string>
     <string name="whats_new_title">What’s new in version %1$s</string>
     <string-array name="whats_new_items">
+        <item>Stains and dog-ears: a recipe you cook often earns a folded corner, then the ring of a cup. One left alone for a year gathers a little dust.</item>
         <item>Tally marks in cooking mode: tap once for each dolma or biscuit you make, and the recipe remembers what it really gives: “Makes 43”.</item>
         <item>Shopping abroad: the shopping list turns into the local language in large type, to read out or show in the shop.</item>
         <item>“We’re out”: press and hold any ingredient when you run out of it. It waits on the shopping list until you tick it, and the list shows the recipes that are one thing away.</item>

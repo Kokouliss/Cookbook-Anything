@@ -33,6 +33,7 @@ fun RecipeSummaryRow.toModel() =
         tags = tags.toTags(),
         pinned = pinned,
         washingUp = washingUp(stepLines.orEmpty().lines()).size,
+        updatedAt = updatedAt,
     )
 
 private fun String?.toTags(): List<String> = orEmpty().lines().filter { it.isNotBlank() }

@@ -84,6 +84,8 @@ import com.cookbookanything.app.ui.components.CheckRow
 import com.cookbookanything.app.ui.components.Stamp
 import com.cookbookanything.app.ui.components.Touch
 import com.cookbookanything.app.ui.components.toggle
+import com.cookbookanything.app.ui.components.wearOf
+import com.cookbookanything.app.ui.components.worn
 import com.cookbookanything.app.ui.theme.TABULAR_NUMBERS
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.layout.FlowRow
@@ -399,6 +401,8 @@ private fun RecipeContent(
         modifier = Modifier
             .fillMaxSize()
             .padding(contentPadding)
+            // The corner of a page cooked from five times is folded down, as in the book on the shelf.
+            .worn(wearOf(recipe.cookedAt.size, recipe.cookedAt.lastOrNull(), recipe.updatedAt).copy(ring = false, dusty = false), ear = 28.dp)
             .imePadding(),
         contentPadding = PaddingValues(bottom = 16.dp),
     ) {

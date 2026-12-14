@@ -89,6 +89,8 @@ import com.cookbookanything.app.ui.components.StruckText
 import com.cookbookanything.app.ui.components.RecipePhoto
 import com.cookbookanything.app.ui.components.pressScale
 import com.cookbookanything.app.ui.components.sharedPhoto
+import com.cookbookanything.app.ui.components.wearOf
+import com.cookbookanything.app.ui.components.worn
 import com.cookbookanything.app.ui.theme.RecipeNameFont
 import com.cookbookanything.app.ui.theme.appBarColors
 import com.cookbookanything.core.domain.model.Category
@@ -676,7 +678,11 @@ private fun RecipeCard(recipe: RecipeSummary, categoryName: String?, view: Recip
         .clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick)
     val photo: @Composable (Modifier) -> Unit = { shape ->
         val coverPhoto = recipe.coverPhoto
-        val photoModifier = shape.clip(if (view == RecipeView.LIST) MaterialTheme.shapes.small else MaterialTheme.shapes.medium)
+        // Stains and dog-ears: the pages cooked from most look it.
+        val wear = remember(recipe.timesCooked, recipe.lastCookedAt, recipe.updatedAt) { wearOf(recipe.timesCooked, recipe.lastCookedAt, recipe.updatedAt) }
+        val photoModifier = shape
+            .worn(wear, ear = if (view == RecipeView.SMALL || view == RecipeView.LIST) 14.dp else 22.dp)
+            .clip(if (view == RecipeView.LIST) MaterialTheme.shapes.small else MaterialTheme.shapes.medium)
         if (coverPhoto != null) {
             RecipePhoto(name = coverPhoto, modifier = Modifier.sharedPhoto(coverPhoto).then(photoModifier))
         } else {
