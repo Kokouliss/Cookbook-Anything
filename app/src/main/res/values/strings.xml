@@ -70,6 +70,13 @@
     <!-- Calendar -->
     <string name="schedule_recipe">Plan a recipe</string>
     <string name="nothing_scheduled">A free day. What sounds good?</string>
+    <string name="meal_one_list">One list for the meal</string>
+    <string name="meal_open">One list for %1$s</string>
+    <string name="meal_serve_start">On the table at %1$s. Start at %2$s.</string>
+    <string name="meal_free">%1$d minutes with nothing to do</string>
+    <string name="meal_unattended">then %1$d min by itself</string>
+    <string name="meal_oven_clash">%1$s wants the oven at another heat</string>
+    <string name="meal_guess_note">The times are an estimate: a step that names no time counts as 5 minutes, and anything timed at 10 minutes or more is left to cook by itself.</string>
     <string name="add_a_recipe_first">Add a recipe first, then you can plan it here.</string>
     <string name="previous_month">Previous month</string>
     <string name="next_month">Next month</string>
@@ -310,6 +317,7 @@
     <string name="whats_new">What’s new</string>
     <string name="whats_new_title">What’s new in version %1$s</string>
     <string-array name="whats_new_items">
+        <item>One list for the whole meal: plan two or more dishes for the same meal and the calendar offers one list of all their steps, counted back from when you eat, with the time to start each one and the gaps when you are free.</item>
         <item>Pencil marks: press and hold an ingredient or a step and write how you really make it. The printed line stays, crossed out, and your version is what cooking mode, the shopping list, PDFs and shared recipes use.</item>
         <item>Paper that scans back in: a printed or PDF recipe now carries a square code that holds the whole recipe. More, then “Scan a printed recipe”, puts it back in the app, with no internet and no link that can die.</item>
         <item>Cooking in the status bar: while cooking mode is open, the step you are on stays at the top of the phone, with the timer counting down. On Android 16 and newer it sits beside the clock.</item>

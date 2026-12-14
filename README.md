@@ -41,6 +41,7 @@ A personal cookbook app for Android. Keep your own recipes with ingredients, ste
 - Cooking in the status bar: while cooking mode is open a silent, ongoing notification shows “Step 3 of 7”, the step and, when its timer runs, a countdown the system keeps; it asks to be a live update on Android 16 and newer, and it goes away when cooking mode closes (or after three hours)
 - Paper that scans back in: the PDF and the printed page end with a QR code that holds the recipe itself (words, not photos; deflated and written in base 45), and “Scan a printed recipe” under More reads it back with Google's scanner; a recipe too long for one readable code is printed without one
 - Pencil marks: hold an ingredient or a step to pencil a correction over it; the printed line stays, small and crossed out, the correction is set in italics, and it is the corrected recipe that is cooked, scaled, shopped for, searched, printed and shared. “Rub out” brings the print back
+- One list for the whole meal: two or more recipes planned for the same sitting (same meal, or within 45 minutes) get a button on the calendar day that merges their steps into one checkable list for one cook, counted back from serving; baking and simmering free the cook for another dish, free stretches are named, and two dishes wanting the oven at different heats are flagged
 - Light and dark, chosen in Settings
 - The free version holds 5 recipes at a time
 
