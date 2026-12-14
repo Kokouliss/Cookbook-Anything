@@ -17,6 +17,8 @@ data class Ingredient(
     val checked: Boolean = false,
     /** Nice to have, not needed: the shopping list leaves it out. */
     val optional: Boolean = false,
+    /** The cook's own correction ("150 g, not 200"), pencilled over the printed line; the printed line stays. */
+    val pencil: String? = null,
 )
 
 /** [photos] are file names inside the app's photo folder. */
@@ -26,6 +28,14 @@ data class Step(
     val text: String,
     val done: Boolean = false,
     val photos: List<String> = emptyList(),
+    /** The cook's own correction, pencilled over the printed step. */
+    val pencil: String? = null,
+)
+
+/** The recipe the way this cook makes it: every pencilled correction takes the place of its printed line. */
+fun Recipe.asMade(): Recipe = copy(
+    ingredients = ingredients.map { if (it.pencil == null) it else it.copy(text = it.pencil, pencil = null) },
+    steps = steps.map { if (it.pencil == null) it else it.copy(text = it.pencil, pencil = null) },
 )
 
 @Serializable

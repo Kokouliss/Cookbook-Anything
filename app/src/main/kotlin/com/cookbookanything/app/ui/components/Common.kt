@@ -63,6 +63,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -194,6 +196,8 @@ fun CheckRow(
     detail: String? = null,
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
+    // The printed line that [text] was pencilled over: shown small and crossed out, as in a marked-up cookbook.
+    printed: String? = null,
 ) {
     val haptics = LocalHapticFeedback.current
     val toggle = {
@@ -216,10 +220,19 @@ fun CheckRow(
     ) {
         Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.padding(12.dp))
         Column(modifier = Modifier.padding(end = 16.dp, top = 8.dp, bottom = 8.dp)) {
+            if (printed != null) {
+                Text(
+                    printed,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textDecoration = TextDecoration.LineThrough,
+                )
+            }
             StruckText(
                 text = text,
                 struck = checked,
-                style = MaterialTheme.typography.bodyLarge,
+                // Pencil leans: the correction is told apart from print without a second colour.
+                style = if (printed != null) MaterialTheme.typography.bodyLarge.copy(fontStyle = FontStyle.Italic) else MaterialTheme.typography.bodyLarge,
                 color = if (checked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             )
             if (detail != null) {

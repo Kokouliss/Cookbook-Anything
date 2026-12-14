@@ -175,6 +175,12 @@ class RecipeDetailViewModel @AssistedInject constructor(
     }
 
     /** The pieces counted in cooking mode become the recipe's yield. */
+    /** Blank text, or the printed line unchanged, rubs the pencil out. */
+    fun setPencil(id: String, step: Boolean, text: String?, printed: String) {
+        val pencil = text?.trim()?.takeIf { it.isNotEmpty() && it != printed.trim() }
+        viewModelScope.launch { recipeRepository.setPencil(id, step, pencil) }
+    }
+
     fun setMakes(count: Int) {
         viewModelScope.launch { recipeRepository.setMakes(recipeId, count) }
     }

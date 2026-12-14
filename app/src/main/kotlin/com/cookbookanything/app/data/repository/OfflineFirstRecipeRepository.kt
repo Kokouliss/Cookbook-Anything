@@ -65,6 +65,9 @@ class OfflineFirstRecipeRepository @Inject constructor(
     override suspend fun setStepDone(stepId: String, done: Boolean) =
         recipeDao.setStepDone(stepId, done)
 
+    override suspend fun setPencil(id: String, step: Boolean, text: String?) =
+        if (step) recipeDao.setStepPencil(id, text) else recipeDao.setIngredientPencil(id, text)
+
     override suspend fun resetProgress(recipeId: String) = recipeDao.resetProgress(recipeId)
 
     override suspend fun setFavorite(recipeId: String, favorite: Boolean) = recipeDao.setFavorite(recipeId, favorite)

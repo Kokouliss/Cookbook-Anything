@@ -75,13 +75,14 @@ fun RecipeWithDetails.toModel(): Recipe {
         makes = recipe.makes,
         photos = sortedPhotos.filter { it.stepId == null }.map { it.fileName },
         ingredients = ingredients.sortedBy { it.position }
-            .map { Ingredient(id = it.id, text = it.text, checked = it.checked, optional = it.optional) },
+            .map { Ingredient(id = it.id, text = it.text, checked = it.checked, optional = it.optional, pencil = it.pencil) },
         steps = steps.sortedBy { it.position }.map { step ->
             Step(
                 id = step.id,
                 text = step.text,
                 done = step.done,
                 photos = sortedPhotos.filter { it.stepId == step.id }.map { it.fileName },
+                pencil = step.pencil,
             )
         },
         comments = comments.sortedBy { it.createdAt }
@@ -122,11 +123,12 @@ fun Recipe.toIngredientEntities() = ingredients.mapIndexed { index, ingredient -
         checked = ingredient.checked,
         position = index,
         optional = ingredient.optional,
+        pencil = ingredient.pencil,
     )
 }
 
 fun Recipe.toStepEntities() = steps.mapIndexed { index, step ->
-    StepEntity(id = step.id, recipeId = id, text = step.text, done = step.done, position = index)
+    StepEntity(id = step.id, recipeId = id, text = step.text, done = step.done, position = index, pencil = step.pencil)
 }
 
 fun Recipe.toPhotoEntities(): List<PhotoEntity> =

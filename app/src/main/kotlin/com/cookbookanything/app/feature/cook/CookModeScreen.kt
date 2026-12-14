@@ -76,6 +76,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import com.cookbookanything.core.domain.cooking.ingredientsForStep
 import com.cookbookanything.core.domain.cooking.timerMinutes
 import com.cookbookanything.core.domain.model.Recipe
+import com.cookbookanything.core.domain.model.asMade
 import com.cookbookanything.core.domain.ingredients.isHeading
 import com.cookbookanything.core.domain.scaling.scaleIngredient
 import com.cookbookanything.core.domain.units.MeasurementSystem
@@ -97,7 +98,8 @@ fun CookModeRoute(servings: Int?, measurement: MeasurementSystem, onClose: () ->
         onDispose { view.keepScreenOn = false }
     }
 
-    val recipe = (uiState as? RecipeDetailUiState.Success)?.recipe
+    // At the stove the pencilled corrections are the recipe.
+    val recipe = (uiState as? RecipeDetailUiState.Success)?.recipe?.asMade()
     if (recipe != null && recipe.steps.any { !isHeading(it.text) }) {
         CookModeScreen(
             recipe = recipe,

@@ -40,6 +40,7 @@ A personal cookbook app for Android. Keep your own recipes with ingredients, ste
 - The recipe that shrinks: from the fifth cook on, a recipe page opens with each step cut down to its first word and its numbers, each number with the word it counts (“Whisk · 2 eggs · 100 g sugar”); “Full steps” brings the text back. Cooking mode always shows the full step
 - Cooking in the status bar: while cooking mode is open a silent, ongoing notification shows “Step 3 of 7”, the step and, when its timer runs, a countdown the system keeps; it asks to be a live update on Android 16 and newer, and it goes away when cooking mode closes (or after three hours)
 - Paper that scans back in: the PDF and the printed page end with a QR code that holds the recipe itself (words, not photos; deflated and written in base 45), and “Scan a printed recipe” under More reads it back with Google's scanner; a recipe too long for one readable code is printed without one
+- Pencil marks: hold an ingredient or a step to pencil a correction over it; the printed line stays, small and crossed out, the correction is set in italics, and it is the corrected recipe that is cooked, scaled, shopped for, searched, printed and shared. “Rub out” brings the print back
 - Light and dark, chosen in Settings
 - The free version holds 5 recipes at a time
 

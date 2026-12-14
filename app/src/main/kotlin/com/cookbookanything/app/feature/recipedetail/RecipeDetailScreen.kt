@@ -74,6 +74,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cookbookanything.app.R
+import com.cookbookanything.core.domain.model.asMade
 import com.cookbookanything.app.data.share.PdfLabels
 import com.cookbookanything.app.data.share.printPdf
 import com.cookbookanything.app.ui.components.AddPhotoButton
@@ -182,6 +183,7 @@ fun RecipeDetailRoute(
         onDismissCookPrompt = viewModel::dismissCookPrompt,
         onIngredientChecked = viewModel::setIngredientChecked,
         onOut = viewModel::setOut,
+        onPencil = viewModel::setPencil,
         onStepDone = viewModel::setStepDone,
         onResetProgress = viewModel::resetProgress,
         onFavorite = viewModel::setFavorite,
@@ -223,6 +225,7 @@ fun RecipeDetailScreen(
     onDismissCookPrompt: () -> Unit,
     onIngredientChecked: (String, Boolean) -> Unit,
     onOut: (ingredientLine: String, out: Boolean) -> Unit,
+    onPencil: (id: String, step: Boolean, text: String?, printed: String) -> Unit,
     onStepDone: (String, Boolean) -> Unit,
     onResetProgress: () -> Unit,
     onFavorite: (Boolean) -> Unit,
@@ -326,6 +329,7 @@ fun RecipeDetailScreen(
                 onStartCooking = onStartCooking,
                 onIngredientChecked = onIngredientChecked,
                 onOut = onOut,
+                onPencil = onPencil,
                 onStepDone = onStepDone,
                 onResetProgress = onResetProgress,
                 onRate = onRate,
@@ -338,7 +342,7 @@ fun RecipeDetailScreen(
         }
     }
 
-    if (takingWith && uiState is RecipeDetailUiState.Success) TakeWithDialog(uiState.recipe, onDismiss = { takingWith = false })
+    if (takingWith && uiState is RecipeDetailUiState.Success) TakeWithDialog(uiState.recipe.asMade(), onDismiss = { takingWith = false })
 
     if (cookPrompt) {
         CookPromptDialog(onCooked = onCooked, newCameraTarget = newCameraTarget, onDismiss = onDismissCookPrompt)
@@ -365,6 +369,7 @@ private fun RecipeContent(
     onStartCooking: (servings: Int?, measurement: MeasurementSystem) -> Unit,
     onIngredientChecked: (String, Boolean) -> Unit,
     onOut: (ingredientLine: String, out: Boolean) -> Unit,
+    onPencil: (id: String, step: Boolean, text: String?, printed: String) -> Unit,
     onStepDone: (String, Boolean) -> Unit,
     onResetProgress: () -> Unit,
     onRate: (Int) -> Unit,
@@ -394,7 +399,15 @@ private fun RecipeContent(
     // The recipe that shrinks: from the fifth cook on, the steps open as their numbers.
     val knownByHeart = recipe.cookedAt.size >= KNOWN_BY_HEART_AT
     var shortSteps by rememberSaveable(knownByHeart) { mutableStateOf(knownByHeart) }
-    val tools = remember(recipe.steps) { washingUp(recipe.steps.map { it.text }) }
+    val tools = remember(recipe.steps) { washingUp(recipe.steps.map { it.pencil ?: it.text }) }
+    var pencilling by remember { mutableStateOf<Pencilling?>(null) }
+    pencilling?.let { target ->
+        PencilDialog(
+            target = target,
+            onSave = { onPencil(target.id, target.step, it, target.printed) },
+            onDismiss = { pencilling = null },
+        )
+    }
     val prep = remember(recipe.ingredients, recipe.steps) { prepAhead(recipe.ingredients.map { it.text } + recipe.steps.map { it.text }) }
     val countableSteps = recipe.steps.filterNot { isHeading(it.text) }
     val haptics = LocalHapticFeedback.current
@@ -561,20 +574,43 @@ private fun RecipeContent(
                 if (isHeading(ingredient.text)) {
                     ListHeading(ingredient.text)
                 } else {
-                    val out = remember(ingredient.text, uiState.out) { parseIngredient(ingredient.text).productKey in uiState.out }
-                    CheckRow(
-                        text = convertIngredient(scaleIngredient(ingredient.text, scale), measurement) +
-                            if (ingredient.optional) " " + stringResource(R.string.optional_mark) else "",
-                        checked = ingredient.checked,
-                        onCheckedChange = { onIngredientChecked(ingredient.id, it) },
-                        detail = if (out) stringResource(R.string.were_out_detail) else null,
-                        // Held, not tapped: running out is rarer than ticking, and must not happen by accident.
-                        onLongClick = {
-                            haptics.performHapticFeedback(Touch.Done)
-                            onOut(ingredient.text, !out)
-                        },
-                        onLongClickLabel = stringResource(R.string.were_out),
-                    )
+                    val made = ingredient.pencil ?: ingredient.text
+                    val out = remember(made, uiState.out) { parseIngredient(made).productKey in uiState.out }
+                    var menu by remember { mutableStateOf(false) }
+                    Box {
+                        CheckRow(
+                            text = convertIngredient(scaleIngredient(made, scale), measurement) +
+                                if (ingredient.optional) " " + stringResource(R.string.optional_mark) else "",
+                            checked = ingredient.checked,
+                            onCheckedChange = { onIngredientChecked(ingredient.id, it) },
+                            detail = if (out) stringResource(R.string.were_out_detail) else null,
+                            // Held, not tapped: these are rarer than ticking, and must not happen by accident.
+                            onLongClick = {
+                                haptics.performHapticFeedback(Touch.Done)
+                                menu = true
+                            },
+                            onLongClickLabel = stringResource(R.string.more),
+                            printed = ingredient.text.takeIf { ingredient.pencil != null },
+                        )
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.pencil_change)) },
+                                leadingIcon = { AppIcon(R.drawable.ic_edit, contentDescription = null) },
+                                onClick = {
+                                    menu = false
+                                    pencilling = Pencilling(ingredient.id, step = false, printed = ingredient.text, pencil = ingredient.pencil)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(if (out) R.string.were_out_back else R.string.were_out)) },
+                                leadingIcon = { AppIcon(R.drawable.ic_shopping_cart, contentDescription = null) },
+                                onClick = {
+                                    menu = false
+                                    onOut(made, !out)
+                                },
+                            )
+                        }
+                    }
                 }
             }
             item {
@@ -616,8 +652,18 @@ private fun RecipeContent(
                 if (number == null) {
                     ListHeading(step.text)
                 } else {
-                    val text = convertTemperatures(step.text, measurement)
-                    StepRow(number = number, step = step.copy(text = if (shortSteps) shortStep(text) else text), onDoneChange = { onStepDone(step.id, it) })
+                    val text = convertTemperatures(step.pencil ?: step.text, measurement)
+                    StepRow(
+                        number = number,
+                        step = step.copy(text = if (shortSteps) shortStep(text) else text),
+                        onDoneChange = { onStepDone(step.id, it) },
+                        onLongClick = {
+                            haptics.performHapticFeedback(Touch.Done)
+                            pencilling = Pencilling(step.id, step = true, printed = step.text, pencil = step.pencil)
+                        },
+                        // Folded down to its numbers, a step has no room for what it used to say.
+                        printed = step.text.takeIf { step.pencil != null && !shortSteps },
+                    )
                 }
             }
         }
@@ -934,9 +980,50 @@ private fun MeasurementSystem.label(): Int = when (this) {
     MeasurementSystem.IMPERIAL -> R.string.measure_imperial
 }
 
+/** The line being pencilled over: an ingredient, or a step when [step]. */
+private data class Pencilling(val id: String, val step: Boolean, val printed: String, val pencil: String?)
+
+/** Write over a printed line the way a cook writes in the margin: the print stays, the pencil is what gets cooked. */
+@Composable
+private fun PencilDialog(target: Pencilling, onSave: (String?) -> Unit, onDismiss: () -> Unit) {
+    var text by rememberSaveable(target.id) { mutableStateOf(target.pencil ?: target.printed) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.pencil_change)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    stringResource(R.string.pencil_printed, target.printed),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    label = { Text(stringResource(R.string.pencil_label)) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                onSave(text)
+                onDismiss()
+            }) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = {
+            // With a mark already there, the second button takes it away; otherwise it just closes.
+            TextButton(onClick = {
+                if (target.pencil != null) onSave(null)
+                onDismiss()
+            }) { Text(stringResource(if (target.pencil != null) R.string.pencil_rub_out else R.string.cancel)) }
+        },
+    )
+}
+
 /** A step with its number set large in red in the margin, as in a printed method. */
 @Composable
-private fun StepRow(number: Int, step: Step, onDoneChange: (Boolean) -> Unit) {
+private fun StepRow(number: Int, step: Step, onDoneChange: (Boolean) -> Unit, onLongClick: () -> Unit, printed: String?) {
     Column {
         Row(verticalAlignment = Alignment.Top) {
             Text(
@@ -948,7 +1035,15 @@ private fun StepRow(number: Int, step: Step, onDoneChange: (Boolean) -> Unit) {
                     .width(36.dp)
                     .padding(top = 14.dp),
             )
-            CheckRow(text = step.text, checked = step.done, onCheckedChange = onDoneChange, modifier = Modifier.weight(1f))
+            CheckRow(
+                text = step.text,
+                checked = step.done,
+                onCheckedChange = onDoneChange,
+                modifier = Modifier.weight(1f),
+                onLongClick = onLongClick,
+                onLongClickLabel = stringResource(R.string.pencil_change),
+                printed = printed,
+            )
         }
         if (step.photos.isNotEmpty()) {
             PhotoRow(photos = step.photos, height = 120, modifier = Modifier.padding(bottom = 8.dp))

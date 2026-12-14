@@ -72,6 +72,7 @@ data class IngredientEntity(
     val checked: Boolean,
     val position: Int,
     @ColumnInfo(defaultValue = "0") val optional: Boolean = false,
+    val pencil: String? = null,
 )
 
 @Entity(
@@ -92,6 +93,7 @@ data class StepEntity(
     val text: String,
     val done: Boolean,
     val position: Int,
+    val pencil: String? = null,
 )
 
 /** A photo of the recipe itself ([stepId] is null) or of one of its steps. */

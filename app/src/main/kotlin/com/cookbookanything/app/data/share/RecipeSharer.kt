@@ -6,6 +6,7 @@ import androidx.core.content.FileProvider
 import com.cookbookanything.app.data.photos.PhotoStore
 import com.cookbookanything.app.di.IoDispatcher
 import com.cookbookanything.core.domain.model.Recipe
+import com.cookbookanything.core.domain.model.asMade
 import com.cookbookanything.core.domain.share.RecipeShareCodec
 import com.cookbookanything.core.domain.share.SharedRecipe
 import com.cookbookanything.core.domain.share.toRecipe
@@ -36,7 +37,8 @@ class RecipeSharer @Inject constructor(
         val file = newSharedFile(recipe.title, RECIPE_FILE_EXTENSION)
         ZipOutputStream(file.outputStream().buffered()).use { zip ->
             zip.putNextEntry(ZipEntry(RECIPE_ENTRY))
-            zip.write(RecipeShareCodec.encode(recipe).toByteArray())
+            // What leaves the phone is the recipe as this cook makes it, pencil marks and all.
+            zip.write(RecipeShareCodec.encode(recipe.asMade()).toByteArray())
             zip.closeEntry()
             (recipe.photos + recipe.steps.flatMap { it.photos }).distinct().forEach { name ->
                 val photo = photoStore.file(name)
@@ -52,7 +54,7 @@ class RecipeSharer @Inject constructor(
 
     suspend fun exportPdf(recipe: Recipe, labels: PdfLabels): Uri = withContext(io) {
         val file = newSharedFile(recipe.title, "pdf")
-        file.outputStream().use { RecipePdfWriter(photoStore::file).write(recipe, labels, it) }
+        file.outputStream().use { RecipePdfWriter(photoStore::file).write(recipe.asMade(), labels, it) }
         uriFor(file)
     }
 
