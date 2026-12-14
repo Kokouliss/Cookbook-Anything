@@ -275,6 +275,7 @@
     <string name="whats_new">What’s new</string>
     <string name="whats_new_title">What’s new in version %1$s</string>
     <string-array name="whats_new_items">
+        <item>A take-with list on each recipe, for cooking at a friend’s or on holiday: the ingredients and the pots and tools to carry, ready to share.</item>
         <item>Each recipe says what it will leave in the sink (frying pan, pot, bowl) before you start, and the recipes can be put in order of least washing-up.</item>
         <item>A recipe that says “soak overnight” or “marinate for 4 hours” reminds you when that is due, not only when it is time to cook.</item>
         <item>More character: titles in the book serif, one family of drawn icons, and category tabs like the dividers of a cookbook.</item>
@@ -385,6 +386,9 @@
     <string name="duplicate">Duplicate</string>
     <string name="copy_suffix">" (copy)"</string>
     <string name="print">Print</string>
+    <string name="take_with">Take-with list</string>
+    <string name="take_with_hint">For cooking away from home: everything to carry.</string>
+    <string name="take_with_tools">Pots and tools</string>
     <string name="cooked_photos">How it turned out</string>
     <string name="cook_prompt_title">Did you cook it?</string>
     <string name="cook_prompt_text">It goes in the recipe’s cooked log; a photo of the result is kept with it.</string>

@@ -225,6 +225,7 @@ fun RecipeDetailScreen(
 ) {
     var shareMenuOpen by remember { mutableStateOf(false) }
     var moreMenuOpen by remember { mutableStateOf(false) }
+    var takingWith by rememberSaveable { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
     val loaded = uiState is RecipeDetailUiState.Success
 
@@ -281,6 +282,7 @@ fun RecipeDetailScreen(
                                     (if (pinned) R.string.unpin else R.string.pin) to { onPin(!pinned) },
                                     R.string.duplicate to onDuplicate,
                                     R.string.print to onPrint,
+                                    R.string.take_with to { takingWith = true },
                                     // No "are you sure": the recipe goes at once and Undo is offered for a while.
                                     R.string.delete to onDelete,
                                 )
@@ -324,6 +326,8 @@ fun RecipeDetailScreen(
             )
         }
     }
+
+    if (takingWith && uiState is RecipeDetailUiState.Success) TakeWithDialog(uiState.recipe, onDismiss = { takingWith = false })
 
     if (cookPrompt) {
         CookPromptDialog(onCooked = onCooked, newCameraTarget = newCameraTarget, onDismiss = onDismissCookPrompt)
@@ -631,6 +635,44 @@ private fun RecipeContent(
     }
 
     if (watching) recipe.video?.let { VideoPlayerDialog(link = it, videoFile = videoFile, onDismiss = { watching = false }) }
+}
+
+/**
+ * Everything to carry when the recipe is cooked in someone else's kitchen: the ingredients and the
+ * pots and tools the steps reach for, because the other kitchen may not have a grater. Shared as
+ * plain lines, which List Anything takes as items.
+ */
+@Composable
+private fun TakeWithDialog(recipe: Recipe, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val ingredients = recipe.ingredients.filterNot { isHeading(it.text) }.map { it.text }
+    val tools = washingUp(recipe.steps.map { it.text }).map { stringResource(it.label()).replaceFirstChar(Char::uppercase) }
+    val toolsTitle = stringResource(R.string.take_with_tools)
+    val shareTitle = stringResource(R.string.share)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.take_with)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.take_with_hint), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 8.dp))
+                ingredients.forEach { Text("•  $it", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 2.dp)) }
+                if (tools.isNotEmpty()) {
+                    Text(toolsTitle, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
+                    tools.forEach { Text("•  $it", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 2.dp)) }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_SUBJECT, recipe.title)
+                    .putExtra(Intent.EXTRA_TEXT, (ingredients + tools).joinToString("\n"))
+                context.startActivity(Intent.createChooser(send, shareTitle))
+                onDismiss()
+            }) { Text(shareTitle) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+    )
 }
 
 /** "Did you cook it?": yes, yes with a photo of the result, or not this time. */
