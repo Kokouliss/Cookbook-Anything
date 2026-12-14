@@ -1,5 +1,6 @@
 package com.cookbookanything.app.data.database
 
+import com.cookbookanything.core.domain.cooking.washingUp
 import com.cookbookanything.core.domain.model.Category
 import com.cookbookanything.core.domain.model.Comment
 import com.cookbookanything.core.domain.model.Ingredient
@@ -31,6 +32,7 @@ fun RecipeSummaryRow.toModel() =
         lastCookedAt = lastCookedAt,
         tags = tags.toTags(),
         pinned = pinned,
+        washingUp = washingUp(stepLines.orEmpty().lines()).size,
     )
 
 private fun String?.toTags(): List<String> = orEmpty().lines().filter { it.isNotBlank() }

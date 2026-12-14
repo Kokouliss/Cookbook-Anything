@@ -17,6 +17,7 @@ abstract class RecipeDao {
              WHERE p.recipeId = r.id AND p.stepId IS NULL
              ORDER BY p.position LIMIT 1) AS coverPhoto,
             (SELECT group_concat(i.text, char(10)) FROM ingredients i WHERE i.recipeId = r.id) AS ingredientLines,
+            (SELECT group_concat(s.text, char(10)) FROM steps s WHERE s.recipeId = r.id) AS stepLines,
             (SELECT COUNT(*) FROM cooked c WHERE c.recipeId = r.id) AS timesCooked,
             (SELECT MAX(c.cookedAt) FROM cooked c WHERE c.recipeId = r.id) AS lastCookedAt
         FROM recipes r

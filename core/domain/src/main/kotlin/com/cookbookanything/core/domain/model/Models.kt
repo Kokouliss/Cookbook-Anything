@@ -94,6 +94,8 @@ data class RecipeSummary(
     val lastCookedAt: Long? = null,
     val tags: List<String> = emptyList(),
     val pinned: Boolean = false,
+    /** How many kinds of pots and tools the steps dirty; 0 when the steps name none. */
+    val washingUp: Int = 0,
 ) {
     val totalMinutes: Int get() = (prepMinutes ?: 0) + (cookMinutes ?: 0) + (waitMinutes ?: 0)
 }

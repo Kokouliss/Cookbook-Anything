@@ -162,6 +162,21 @@
     <string name="sort_a_to_z">A to Z</string>
     <string name="sort_cooked_recently">Cooked recently</string>
     <string name="sort_not_for_a_while">Not cooked for a while</string>
+    <string name="sort_least_washing_up">Least washing-up</string>
+    <string name="washing_up">To wash afterwards: %1$s</string>
+    <string name="tool_baking_dish">baking dish</string>
+    <string name="tool_baking_tray">baking tray</string>
+    <string name="tool_cake_tin">cake tin</string>
+    <string name="tool_pot">pot</string>
+    <string name="tool_pan">frying pan</string>
+    <string name="tool_bowl">bowl</string>
+    <string name="tool_blender">blender</string>
+    <string name="tool_mixer">mixer</string>
+    <string name="tool_whisk">whisk</string>
+    <string name="tool_grater">grater</string>
+    <string name="tool_colander">colander</string>
+    <string name="tool_board">knife and board</string>
+    <string name="tool_rolling_pin">rolling pin</string>
     <string name="total_minutes">%1$d min</string>
 
     <!-- Widget -->
@@ -260,6 +275,7 @@
     <string name="whats_new">What’s new</string>
     <string name="whats_new_title">What’s new in version %1$s</string>
     <string-array name="whats_new_items">
+        <item>Each recipe says what it will leave in the sink (frying pan, pot, bowl) before you start, and the recipes can be put in order of least washing-up.</item>
         <item>A recipe that says “soak overnight” or “marinate for 4 hours” reminds you when that is due, not only when it is time to cook.</item>
         <item>More character: titles in the book serif, one family of drawn icons, and category tabs like the dividers of a cookbook.</item>
         <item>The app answers your touch: a tick, a saved recipe and a dragged row each have their own tap. Favourites and cooked dishes get a stamp.</item>

@@ -197,6 +197,8 @@ data class RecipeSummaryRow(
     val coverPhoto: String?,
     /** All ingredient lines joined by line breaks; null when the recipe has none. */
     val ingredientLines: String?,
+    /** All step texts joined by line breaks; null when the recipe has none. */
+    val stepLines: String?,
     val servings: Int?,
     val prepMinutes: Int?,
     val cookMinutes: Int?,

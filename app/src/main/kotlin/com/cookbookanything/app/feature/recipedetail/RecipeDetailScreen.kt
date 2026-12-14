@@ -96,7 +96,9 @@ import com.cookbookanything.app.ui.components.rememberNotificationPermissionRequ
 import com.cookbookanything.app.ui.theme.RecipeNameFont
 import com.cookbookanything.app.ui.theme.appBarColors
 import com.cookbookanything.core.domain.cooking.PrepAhead
+import com.cookbookanything.core.domain.cooking.Tool
 import com.cookbookanything.core.domain.cooking.prepAhead
+import com.cookbookanything.core.domain.cooking.washingUp
 import com.cookbookanything.core.domain.ingredients.isHeading
 import com.cookbookanything.core.domain.ingredients.stepNumbers
 import com.cookbookanything.core.domain.model.Comment
@@ -373,6 +375,7 @@ private fun RecipeContent(
     var measurement by rememberSaveable { mutableStateOf(MeasurementSystem.ORIGINAL) }
     val convertible = remember(recipe) { hasConvertibleUnits(recipe.ingredients.map { it.text }, recipe.steps.map { it.text }) }
     val countableIngredients = recipe.ingredients.filterNot { isHeading(it.text) }
+    val tools = remember(recipe.steps) { washingUp(recipe.steps.map { it.text }) }
     val prep = remember(recipe.ingredients, recipe.steps) { prepAhead(recipe.ingredients.map { it.text } + recipe.steps.map { it.text }) }
     val countableSteps = recipe.steps.filterNot { isHeading(it.text) }
     val haptics = LocalHapticFeedback.current
@@ -413,6 +416,15 @@ private fun RecipeContent(
                         modifier = Modifier.padding(vertical = 8.dp),
                     )
                     HorizontalDivider()
+                }
+                if (tools.isNotEmpty()) {
+                    // The cost paid after dinner, known before starting.
+                    Text(
+                        text = stringResource(R.string.washing_up, tools.map { stringResource(it.label()) }.joinToString(", ")),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
                 }
                 if (recipe.cookedAt.isNotEmpty() || recipe.favorite) {
                     // What the cook thinks of it, stamped on the page as on a card that went round the family.
@@ -805,6 +817,22 @@ private fun ListHeading(text: String) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
     )
+}
+
+private fun Tool.label(): Int = when (this) {
+    Tool.BAKING_DISH -> R.string.tool_baking_dish
+    Tool.BAKING_TRAY -> R.string.tool_baking_tray
+    Tool.CAKE_TIN -> R.string.tool_cake_tin
+    Tool.POT -> R.string.tool_pot
+    Tool.PAN -> R.string.tool_pan
+    Tool.BOWL -> R.string.tool_bowl
+    Tool.BLENDER -> R.string.tool_blender
+    Tool.MIXER -> R.string.tool_mixer
+    Tool.WHISK -> R.string.tool_whisk
+    Tool.GRATER -> R.string.tool_grater
+    Tool.COLANDER -> R.string.tool_colander
+    Tool.BOARD -> R.string.tool_board
+    Tool.ROLLING_PIN -> R.string.tool_rolling_pin
 }
 
 private fun MeasurementSystem.label(): Int = when (this) {

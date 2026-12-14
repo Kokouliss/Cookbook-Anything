@@ -363,6 +363,7 @@ private fun RecipeSort.label(): Int = when (this) {
     RecipeSort.A_TO_Z -> R.string.sort_a_to_z
     RecipeSort.COOKED_RECENTLY -> R.string.sort_cooked_recently
     RecipeSort.NOT_FOR_A_WHILE -> R.string.sort_not_for_a_while
+    RecipeSort.LEAST_WASHING_UP -> R.string.sort_least_washing_up
 }
 
 @Composable

@@ -31,6 +31,7 @@ A personal cookbook app for Android. Keep your own recipes with ingredients, ste
 - An account with email and password (register, sign in, reset password, delete the account), kept for the coming cloud sync. Recipes stay on the phone for now
 - A video on a recipe: a YouTube, Instagram, TikTok, Facebook or Vimeo link (or a video file), played on the recipe page. A recipe read from a video post, or from a recipe page with an embedded YouTube or Vimeo video, keeps that video
 - The night-before nudge: a planned recipe whose ingredients or steps say “soak overnight”, “από το προηγούμενο βράδυ”, “marinate for 4 hours” or “butter at room temperature” gets a second reminder when that head start is due (19:00 the evening before, or that many hours earlier), and the recipe page says so under the planned date
+- The washing-up list: under a recipe's times, the pots and tools its steps name or imply (“grate” means a grater, “τσιγαρίζουμε” a frying pan), each kind once, and “Least washing-up” as an order of the recipe list. It is read from the words, so it is a guess
 - Light and dark, chosen in Settings
 - The free version holds 5 recipes at a time
 

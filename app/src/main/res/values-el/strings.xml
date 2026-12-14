@@ -160,6 +160,21 @@
     <string name="sort_a_to_z">Αλφαβητικά</string>
     <string name="sort_cooked_recently">Μαγειρεύτηκαν πρόσφατα</string>
     <string name="sort_not_for_a_while">Έχουν καιρό να μαγειρευτούν</string>
+    <string name="sort_least_washing_up">Λιγότερο πλύσιμο</string>
+    <string name="washing_up">Για πλύσιμο μετά: %1$s</string>
+    <string name="tool_baking_dish">πυρέξ</string>
+    <string name="tool_baking_tray">ταψί</string>
+    <string name="tool_cake_tin">φόρμα</string>
+    <string name="tool_pot">κατσαρόλα</string>
+    <string name="tool_pan">τηγάνι</string>
+    <string name="tool_bowl">μπολ</string>
+    <string name="tool_blender">μπλέντερ</string>
+    <string name="tool_mixer">μίξερ</string>
+    <string name="tool_whisk">σύρμα</string>
+    <string name="tool_grater">τρίφτης</string>
+    <string name="tool_colander">σουρωτήρι</string>
+    <string name="tool_board">μαχαίρι και ξύλο κοπής</string>
+    <string name="tool_rolling_pin">πλάστης</string>
     <string name="total_minutes">%1$d λ.</string>
 
     <!-- Widget -->
@@ -255,6 +270,7 @@
     <string name="whats_new">Τι νέο υπάρχει</string>
     <string name="whats_new_title">Τι νέο υπάρχει στην έκδοση %1$s</string>
     <string-array name="whats_new_items">
+        <item>Κάθε συνταγή λέει τι θα αφήσει στον νεροχύτη (τηγάνι, κατσαρόλα, μπολ) πριν ξεκινήσεις, και οι συνταγές μπαίνουν σε σειρά από το λιγότερο πλύσιμο.</item>
         <item>Μια συνταγή που λέει «μούλιασμα από το προηγούμενο βράδυ» ή «μαρινάρισμα 4 ώρες» σου το θυμίζει όταν πρέπει να ξεκινήσεις, όχι μόνο όταν είναι ώρα για μαγείρεμα.</item>
         <item>Περισσότερος χαρακτήρας: τίτλοι με τη γραμματοσειρά του βιβλίου, μία οικογένεια σχεδιασμένων εικονιδίων και καρτέλες κατηγοριών σαν τα διαχωριστικά ενός τετραδίου συνταγών.</item>
         <item>Η εφαρμογή απαντά στο άγγιγμά σου: το τσεκάρισμα, η αποθήκευση και το σύρσιμο μιας γραμμής έχουν το καθένα τη δική του δόνηση. Οι αγαπημένες και οι μαγειρεμένες συνταγές παίρνουν σφραγίδα.</item>
