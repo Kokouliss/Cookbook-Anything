@@ -72,7 +72,7 @@
     <string name="nothing_scheduled">A free day. What sounds good?</string>
     <string name="meal_one_list">One list for the meal</string>
     <string name="meal_open">One list for %1$s</string>
-    <string name="meal_serve_start">On the table at %1$s. Start at %2$s.</string>
+    <string name="meal_serve_start">On the table: %1$s · Start: %2$s</string>
     <string name="meal_free">%1$d minutes with nothing to do</string>
     <string name="meal_unattended">then %1$d min by itself</string>
     <string name="meal_oven_clash">%1$s wants the oven at another heat</string>

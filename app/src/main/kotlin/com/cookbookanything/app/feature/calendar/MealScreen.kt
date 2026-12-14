@@ -1,5 +1,6 @@
 package com.cookbookanything.app.feature.calendar
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -16,19 +17,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cookbookanything.app.R
 import com.cookbookanything.app.ui.components.AppIconButton
 import com.cookbookanything.app.ui.components.CheckRow
-import com.cookbookanything.app.ui.components.currentLocale
 import com.cookbookanything.app.ui.theme.appBarColors
 import com.cookbookanything.core.domain.cooking.MealStep
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import java.util.Date
 
 @Composable
 fun MealRoute(serveAt: Long, onBack: () -> Unit, viewModel: MealViewModel) {
@@ -40,9 +38,10 @@ fun MealRoute(serveAt: Long, onBack: () -> Unit, viewModel: MealViewModel) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MealScreen(steps: List<MealStep>, serveAt: Long, onBack: () -> Unit, onStepDone: (String, Boolean) -> Unit) {
-    val locale = currentLocale()
-    val clock = remember(locale) { DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).withZone(ZoneId.systemDefault()) }
-    fun timeBefore(minutes: Int): String = clock.format(Instant.ofEpochMilli(serveAt - minutes * 60_000L))
+    // The phone's own clock style, so a 24-hour phone reads 19:23 and not 7:23 pm.
+    val context = LocalContext.current
+    val clock = remember(context) { DateFormat.getTimeFormat(context) }
+    fun timeBefore(minutes: Int): String = clock.format(Date(serveAt - minutes * 60_000L))
 
     Scaffold(
         topBar = {
@@ -69,15 +68,17 @@ fun MealScreen(steps: List<MealStep>, serveAt: Long, onBack: () -> Unit, onStepD
                         text = stringResource(R.string.meal_free, step.freeBefore),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 80.dp, top = 8.dp, bottom = 4.dp),
+                        modifier = Modifier.padding(start = 92.dp, top = 8.dp, bottom = 4.dp),
                     )
                 }
                 Row(verticalAlignment = Alignment.Top) {
                     Text(
                         text = timeBefore(step.startsBefore),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleSmall,
                         color = if (step.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.width(80.dp).padding(start = 16.dp, top = 16.dp),
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.width(92.dp).padding(start = 16.dp, top = 18.dp),
                     )
                     CheckRow(
                         text = step.text,

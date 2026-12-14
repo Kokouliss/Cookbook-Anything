@@ -70,7 +70,7 @@
     <string name="nothing_scheduled">Ελεύθερη μέρα. Τι τραβάει η όρεξή σου;</string>
     <string name="meal_one_list">Μία λίστα για το γεύμα</string>
     <string name="meal_open">Μία λίστα για %1$s</string>
-    <string name="meal_serve_start">Στο τραπέζι στις %1$s. Ξεκίνα στις %2$s.</string>
+    <string name="meal_serve_start">Στο τραπέζι: %1$s · Ξεκίνημα: %2$s</string>
     <string name="meal_free">%1$d λεπτά χωρίς δουλειά</string>
     <string name="meal_unattended">μετά %1$d λεπτά μόνο του</string>
     <string name="meal_oven_clash">Το %1$s θέλει τον φούρνο σε άλλη θερμοκρασία</string>

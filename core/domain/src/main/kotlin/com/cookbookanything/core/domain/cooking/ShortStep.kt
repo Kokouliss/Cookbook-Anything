@@ -8,6 +8,13 @@ private val wordAfter = Regex("""^\s*(\p{L}[\p{L}.]*)""")
 private val clauseEnd = Regex("""[,.;:(]|\s(?:until|then|μέχρι|μεχρι|ώσπου|ωσπου)\s""", RegexOption.IGNORE_CASE)
 private val whitespace = Regex("""\s+""")
 
+// A step that opens with one of these has its verb further in ("In a pan fry…"), so more of its opening is kept.
+private val openers = setOf(
+    "in", "into", "on", "to", "with", "using", "once", "when", "then", "meanwhile", "finally",
+    "σε", "στο", "στη", "στην", "στον", "στα", "στις", "στους", "με", "μέσα", "όταν", "μόλις", "αφού", "μετά", "τέλος",
+)
+private const val OPENING_WORDS = 4
+
 /** How much of a step without numbers is kept: enough to know which step it is. */
 private const val MAX_WORDS = 5
 
@@ -32,6 +39,12 @@ fun shortStep(text: String): String {
         val kept = words.take(MAX_WORDS).joinToString(" ")
         return if (kept.length < step.trimEnd('.').length) "$kept…" else kept
     }
-    val verb = step.split(whitespace).first().trimEnd(',', '.', ':')
-    return (listOfNotNull(verb.takeIf { it.first().isLetter() }) + facts).joinToString(" · ")
+    val words = step.split(whitespace)
+    val first = words.first().trimEnd(',', '.', ':')
+    val lead = if (first.lowercase() in openers) {
+        words.takeWhile { !number.containsMatchIn(it) }.take(OPENING_WORDS).joinToString(" ").trimEnd(',', '.', ':')
+    } else {
+        first
+    }
+    return (listOfNotNull(lead.takeIf { it.first().isLetter() }) + facts).joinToString(" · ")
 }
